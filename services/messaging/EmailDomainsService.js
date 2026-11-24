@@ -332,4 +332,25 @@ export class EmailDomainsService {
       'POST',
     );
   }
+
+  /**
+   * Restart sending verification for a domain whose check failed.
+   * verificationStatus: verified | pending | dnsNotReady.
+   * @param {string} domainId
+   * @returns {Promise<{id: string, domain: string, restarted: boolean, verificationStatus: string, message?: string}>}
+   */
+  async reverify(domainId) {
+    this.sdk.validateParams(
+      { domainId },
+      {
+        domainId: { type: 'string', required: true },
+      },
+    );
+
+    return internalRequest(
+      this.sdk,
+      `/messaging/email/validate/domain/${encodeURIComponent(domainId)}/reverify`,
+      'POST',
+    );
+  }
 }

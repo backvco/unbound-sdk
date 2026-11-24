@@ -83,3 +83,19 @@ describe('EmailDomainsService.verify', () => {
     assert.ok(endpoints.includes('/messaging/email/validate/domain/dns'));
   });
 });
+
+describe('EmailDomainsService.reverify', () => {
+  test('posts the domain re-verify request', async () => {
+    const { fakeSdk, calls } = buildFakeSdk();
+    const svc = new EmailDomainsService(fakeSdk);
+
+    await svc.reverify('dom-1');
+
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].method, 'POST');
+    assert.equal(
+      calls[0].endpoint,
+      '/messaging/email/validate/domain/dom-1/reverify',
+    );
+  });
+});
