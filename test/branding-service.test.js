@@ -132,6 +132,18 @@ describe('BrandingService.accounts', () => {
 	});
 });
 
+describe('BrandingService.signups', () => {
+	test('GETs /branding/:id/signups', async () => {
+		const { fakeSdk, calls } = buildFakeSdk();
+		const svc = new BrandingService(fakeSdk);
+
+		await svc.signups('brand-1');
+
+		assert.equal(calls[0].endpoint, '/branding/brand-1/signups');
+		assert.equal(calls[0].method, 'GET');
+	});
+});
+
 describe('BrandingService.emailTemplates', () => {
 	test('list() GETs /branding/:id/email-templates', async () => {
 		const { fakeSdk, calls } = buildFakeSdk();

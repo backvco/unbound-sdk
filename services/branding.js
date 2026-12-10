@@ -200,6 +200,23 @@ export class BrandingService {
     const result = await internalRequest(this.sdk, `/branding/${id}/accounts`, 'GET', {});
     return result;
   }
+
+  /**
+   * List everyone who started signup on a brand, with the stage each one is
+   * at. Requires brand-owner auth.
+   *
+   * @param {string} id - Brand id
+   * @returns {Promise<{signups: Array}>} Signups, newest activity first
+   */
+  async signups(id) {
+    this.sdk.validateParams(
+      { id },
+      { id: { type: 'string', required: true } },
+    );
+
+    const result = await internalRequest(this.sdk, `/branding/${id}/signups`, 'GET', {});
+    return result;
+  }
 }
 
 /**
