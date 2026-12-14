@@ -149,7 +149,12 @@ export class CalendarService {
     });
   }
 
-  async rsvp(id, { partstat, comment, scope } = {}) {
+  // scope 'this' with occurrenceStart (or recurrenceId) answers one
+  // occurrence of a repeating event; otherwise the whole event.
+  async rsvp(
+    id,
+    { partstat, comment, scope, occurrenceStart, recurrenceId } = {},
+  ) {
     this.sdk.validateParams(
       { id, partstat },
       {
@@ -158,7 +163,7 @@ export class CalendarService {
       },
     );
     return internalRequest(this.sdk, `/calendar/events/${id}/rsvp`, 'POST', {
-      body: { partstat, comment, scope },
+      body: { partstat, comment, scope, occurrenceStart, recurrenceId },
     });
   }
 
