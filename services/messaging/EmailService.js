@@ -9,6 +9,7 @@ import { EmailAccountSettingsService } from './EmailAccountSettingsService.js';
 import { EmailSignaturesService } from './EmailSignaturesService.js';
 
 import { internalRequest } from '../../base.js';
+import { validateEmailParty } from './validateEmailParty.js';
 export class EmailService {
   constructor(sdk) {
     this.sdk = sdk;
@@ -46,17 +47,17 @@ export class EmailService {
   /**
    * Send an email message
    * @param {Object} params - Email parameters
-   * @param {string} [params.from] - Sender email address (required unless using draftId)
-   * @param {string|Array<string>} [params.to] - Recipient email address(es) (required unless using draftId)
+   * @param {string|Object|Array} [params.from] - Sender: bare address, "Name <addr>" string, or { email|address, name } object (required unless using draftId)
+   * @param {string|Object|Array} [params.to] - Recipient(s): same forms as `from`, singly or as an array (required unless using draftId)
    * @param {string} [params.subject] - Email subject (required unless using draftId)
-   * @param {string|Array<string>} [params.cc] - CC recipients
-   * @param {string|Array<string>} [params.bcc] - BCC recipients
+   * @param {string|Object|Array} [params.cc] - CC recipients, same forms as `from`
+   * @param {string|Object|Array} [params.bcc] - BCC recipients, same forms as `from`
    * @param {string} [params.html] - HTML email body
    * @param {string} [params.text] - Plain text email body
    * @param {string} [params.templateId] - Email template ID to use
    * @param {Object} [params.variables] - Template variables for substitution
    * @param {Array} [params.storageId] - Array of storage IDs for attachments
-   * @param {string} [params.replyTo] - Reply-to email address
+   * @param {string|Object|Array} [params.replyTo] - Reply-to address(es), same forms as `from`
    * @param {string} [params.replyToEmailId] - ID of email this is replying to
    * @param {string} [params.replyType] - Reply type: 'reply', 'replyAll', or 'forward' (flags the parent message: \Answered, or $Forwarded for 'forward')
    * @param {string} [params.relatedId] - Related record ID (e.g. opportunity)
@@ -68,6 +69,7 @@ export class EmailService {
    * @param {string} [params.draftId] - Convert existing draft to sent email
    * @param {string} [params.engagementSessionId] - Engagement to attach this email to
    * @param {string} [params.taskId] - Task the email was sent under (multi-channel-per-task attribution)
+   * @param {boolean} [params.useMailboxSenderName] - When `from` has no name, resolve one from the mailbox's sender-name setting (off by default)
    * @returns {Promise<Object>} Email send result with ID and threading info
    */
   async send({
@@ -93,29 +95,33 @@ export class EmailService {
     draftId,
     engagementSessionId,
     taskId,
+    useMailboxSenderName,
   }) {
     // Validate required params (relaxed when using draftId)
+    // `to` was never enforced as required by the old schema (it was omitted
+    // from it); keep that exact behavior — only shape-check it here.
+    validateEmailParty(from, 'from', { required: !draftId });
+    validateEmailParty(to, 'to', { allowArray: true });
     if (!draftId) {
       this.sdk.validateParams(
-        { from, to, subject },
+        { subject },
         {
-          from: { type: 'string', required: true },
           subject: { type: 'string', required: true },
         },
       );
     }
+    validateEmailParty(cc, 'cc', { allowArray: true });
+    validateEmailParty(bcc, 'bcc', { allowArray: true });
+    validateEmailParty(replyTo, 'replyTo', { allowArray: true });
 
-    // Validate optional params
+    // Validate other optional params
     this.sdk.validateParams(
       {
-        cc,
-        bcc,
         html,
         text,
         templateId,
         variables,
         storageId,
-        replyTo,
         replyToEmailId,
         replyType,
         relatedId,
@@ -127,6 +133,7 @@ export class EmailService {
         draftId,
         engagementSessionId,
         taskId,
+        useMailboxSenderName,
       },
       {
         html: { type: 'string', required: false },
@@ -134,7 +141,6 @@ export class EmailService {
         templateId: { type: 'string', required: false },
         variables: { type: 'object', required: false },
         storageId: { type: 'array', required: false },
-        replyTo: { type: 'string', required: false },
         replyToEmailId: { type: 'string', required: false },
         replyType: { type: 'string', required: false },
         relatedId: { type: 'string', required: false },
@@ -146,6 +152,7 @@ export class EmailService {
         draftId: { type: 'string', required: false },
         engagementSessionId: { type: 'string', required: false },
         taskId: { type: 'string', required: false },
+        useMailboxSenderName: { type: 'boolean', required: false },
       },
     );
 
@@ -174,6 +181,8 @@ export class EmailService {
     if (engagementSessionId)
       emailData.engagementSessionId = engagementSessionId;
     if (taskId) emailData.taskId = taskId;
+    if (useMailboxSenderName !== undefined)
+      emailData.useMailboxSenderName = useMailboxSenderName;
 
     const options = {
       body: emailData,
@@ -261,17 +270,17 @@ export class EmailService {
   /**
    * Create an email draft
    * @param {Object} params - Draft parameters
-   * @param {string} [params.from] - Sender email address (auto-selected from mailbox if not provided)
-   * @param {string|Array<string>} [params.to] - Recipient email address(es)
-   * @param {string|Array<string>} [params.cc] - CC recipients
-   * @param {string|Array<string>} [params.bcc] - BCC recipients
+   * @param {string|Object|Array} [params.from] - Sender: bare address, "Name <addr>" string, or { email|address, name } object (auto-selected from mailbox if not provided)
+   * @param {string|Object|Array} [params.to] - Recipient(s), same forms as `from`, singly or as an array
+   * @param {string|Object|Array} [params.cc] - CC recipients, same forms as `from`
+   * @param {string|Object|Array} [params.bcc] - BCC recipients, same forms as `from`
    * @param {string} [params.subject] - Email subject
    * @param {string} [params.html] - HTML email body
    * @param {string} [params.text] - Plain text email body
    * @param {string} [params.templateId] - Email template ID to use
    * @param {Object} [params.variables] - Template variables for substitution
    * @param {Array} [params.storageId] - Array of storage IDs for attachments
-   * @param {string} [params.replyTo] - Reply-to email address
+   * @param {string|Object|Array} [params.replyTo] - Reply-to address(es), same forms as `from`
    * @param {string} [params.replyToEmailId] - ID of email this is replying to
    * @param {string} [params.relatedId] - Related record ID (e.g. opportunity)
    * @param {string} [params.peopleId] - Person record ID to link the draft to
@@ -281,6 +290,7 @@ export class EmailService {
    * @param {string} [params.mailboxId] - Specific mailbox for the draft
    * @param {string} [params.replyType] - Reply type: 'reply', 'replyAll', or 'forward' (auto-formats content)
    * @param {string} [params.engagementSessionId] - Engagement session ID to link to the draft
+   * @param {boolean} [params.useMailboxSenderName] - When `from` has no name, resolve one from the mailbox's sender-name setting
    * @returns {Promise<Object>} Created draft details
    */
   async createDraft({
@@ -304,20 +314,22 @@ export class EmailService {
     mailboxId,
     replyType,
     engagementSessionId,
+    useMailboxSenderName,
   }) {
+    validateEmailParty(from, 'from');
+    validateEmailParty(to, 'to', { allowArray: true });
+    validateEmailParty(cc, 'cc', { allowArray: true });
+    validateEmailParty(bcc, 'bcc', { allowArray: true });
+    validateEmailParty(replyTo, 'replyTo', { allowArray: true });
+
     this.sdk.validateParams(
       {
-        from,
-        to,
-        cc,
-        bcc,
         subject,
         html,
         text,
         templateId,
         variables,
         storageId,
-        replyTo,
         replyToEmailId,
         relatedId,
         peopleId,
@@ -327,16 +339,15 @@ export class EmailService {
         mailboxId,
         replyType,
         engagementSessionId,
+        useMailboxSenderName,
       },
       {
-        from: { type: 'string', required: false },
         subject: { type: 'string', required: false },
         html: { type: 'string', required: false },
         text: { type: 'string', required: false },
         templateId: { type: 'string', required: false },
         variables: { type: 'object', required: false },
         storageId: { type: 'array', required: false },
-        replyTo: { type: 'string', required: false },
         replyToEmailId: { type: 'string', required: false },
         relatedId: { type: 'string', required: false },
         peopleId: { type: 'string', required: false },
@@ -346,6 +357,7 @@ export class EmailService {
         mailboxId: { type: 'string', required: false },
         replyType: { type: 'string', required: false },
         engagementSessionId: { type: 'string', required: false },
+        useMailboxSenderName: { type: 'boolean', required: false },
       },
     );
 
@@ -372,6 +384,8 @@ export class EmailService {
     if (replyType) draftData.replyType = replyType;
     if (engagementSessionId)
       draftData.engagementSessionId = engagementSessionId;
+    if (useMailboxSenderName !== undefined)
+      draftData.useMailboxSenderName = useMailboxSenderName;
 
     const params = {
       body: draftData,
@@ -389,17 +403,17 @@ export class EmailService {
    * Update an existing email draft
    * @param {string} id - Draft ID (required)
    * @param {Object} params - Fields to update
-   * @param {string} [params.from] - Sender email address
-   * @param {string|Array<string>} [params.to] - Recipient email address(es)
-   * @param {string|Array<string>} [params.cc] - CC recipients
-   * @param {string|Array<string>} [params.bcc] - BCC recipients
+   * @param {string|Object|Array} [params.from] - Sender: bare address, "Name <addr>" string, or { email|address, name } object
+   * @param {string|Object|Array} [params.to] - Recipient(s), same forms as `from`, singly or as an array
+   * @param {string|Object|Array} [params.cc] - CC recipients, same forms as `from`
+   * @param {string|Object|Array} [params.bcc] - BCC recipients, same forms as `from`
    * @param {string} [params.subject] - Email subject
    * @param {string} [params.html] - HTML email body
    * @param {string} [params.text] - Plain text email body
    * @param {string} [params.templateId] - Email template ID to use
    * @param {Object} [params.variables] - Template variables for substitution
    * @param {Array} [params.storageId] - Array of storage IDs for attachments
-   * @param {string} [params.replyTo] - Reply-to email address
+   * @param {string|Object|Array} [params.replyTo] - Reply-to address(es), same forms as `from`
    * @param {string} [params.relatedId] - Related record ID (e.g. opportunity)
    * @param {string} [params.peopleId] - Person record ID to link the draft to
    * @param {string} [params.companyId] - Company record ID to link the draft to
@@ -407,6 +421,7 @@ export class EmailService {
    * @param {boolean} [params.tracking] - Enable email tracking (opens, clicks)
    * @param {string} [params.mailboxId] - Specific mailbox for the draft
    * @param {string} [params.engagementSessionId] - Engagement session ID to link to the draft
+   * @param {boolean} [params.useMailboxSenderName] - When `from` has no name, resolve one from the mailbox's sender-name setting
    * @returns {Promise<Object>} Updated draft details
    */
   async updateDraft(
@@ -430,22 +445,24 @@ export class EmailService {
       tracking,
       mailboxId,
       engagementSessionId,
+      useMailboxSenderName,
     },
   ) {
+    validateEmailParty(from, 'from');
+    validateEmailParty(to, 'to', { allowArray: true });
+    validateEmailParty(cc, 'cc', { allowArray: true });
+    validateEmailParty(bcc, 'bcc', { allowArray: true });
+    validateEmailParty(replyTo, 'replyTo', { allowArray: true });
+
     this.sdk.validateParams(
       {
         id,
-        from,
-        to,
-        cc,
-        bcc,
         subject,
         html,
         text,
         templateId,
         variables,
         storageId,
-        replyTo,
         relatedId,
         peopleId,
         companyId,
@@ -453,17 +470,16 @@ export class EmailService {
         tracking,
         mailboxId,
         engagementSessionId,
+        useMailboxSenderName,
       },
       {
         id: { type: 'string', required: true },
-        from: { type: 'string', required: false },
         subject: { type: 'string', required: false },
         html: { type: 'string', required: false },
         text: { type: 'string', required: false },
         templateId: { type: 'string', required: false },
         variables: { type: 'object', required: false },
         storageId: { type: 'array', required: false },
-        replyTo: { type: 'string', required: false },
         relatedId: { type: 'string', required: false },
         peopleId: { type: 'string', required: false },
         companyId: { type: 'string', required: false },
@@ -471,6 +487,7 @@ export class EmailService {
         tracking: { type: 'boolean', required: false },
         mailboxId: { type: 'string', required: false },
         engagementSessionId: { type: 'string', required: false },
+        useMailboxSenderName: { type: 'boolean', required: false },
       },
     );
 
@@ -495,6 +512,8 @@ export class EmailService {
     if (mailboxId !== undefined) updateData.mailboxId = mailboxId;
     if (engagementSessionId)
       updateData.engagementSessionId = engagementSessionId;
+    if (useMailboxSenderName !== undefined)
+      updateData.useMailboxSenderName = useMailboxSenderName;
 
     const params = {
       body: updateData,

@@ -51,6 +51,8 @@ export class EmailMailboxesService {
    * @param {string} [ticketCreateEmailTemplateId] - Email template ID for auto-reply on new tickets (optional)
    * @param {string} [ticketCreateEmailFrom] - From address for auto-reply emails (optional, defaults to received address)
    * @param {string} [type] - Mailbox type: 'dedicated' (has a primary user) or 'shared' (default)
+   * @param {string} [senderNameMode='auto'] - Sender name behavior: 'auto' (owner/brand name), 'custom' (use senderName), or 'none' (address only)
+   * @param {string} [senderName] - Display name used when senderNameMode is 'custom'
    * @returns {Promise<Object>} Created mailbox with system address
    * @example
    * // Create basic mailbox
@@ -114,6 +116,8 @@ export class EmailMailboxesService {
       ticketCreateEmailTemplateId: { type: 'string', required: false },
       ticketCreateEmailFrom: { type: 'string', required: false },
       type: { type: 'string', required: false },
+      senderNameMode: { type: 'string', required: false },
+      senderName: { type: 'string', required: false },
     });
 
     const result = await internalRequest(this.sdk, '/messaging/email/mailbox', 'POST', {
@@ -252,6 +256,8 @@ export class EmailMailboxesService {
    * @param {string} [updates.ticketCreateEmailFrom] - From address for auto-reply emails
    * @param {boolean} [updates.isActive] - Whether mailbox is active
    * @param {string} [updates.type] - Mailbox type: 'dedicated' or 'shared'
+   * @param {string} [updates.senderNameMode] - Sender name behavior: 'auto', 'custom', or 'none'
+   * @param {string} [updates.senderName] - Display name used when senderNameMode is 'custom'
    * @returns {Promise<Object>} Update result
    * @example
    * // Update mailbox with engagement sessions and queue
@@ -319,6 +325,8 @@ export class EmailMailboxesService {
         ticketCreateEmailFrom: { type: 'string', required: false },
         isActive: { type: 'boolean', required: false },
         type: { type: 'string', required: false },
+        senderNameMode: { type: 'string', required: false },
+        senderName: { type: 'string', required: false },
       },
     );
 

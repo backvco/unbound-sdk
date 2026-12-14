@@ -322,6 +322,16 @@ await api.messaging.email.send({
   htmlBody: '<h1>Hello World!</h1>',
 });
 
+// Email with a display name on `from` — accepts a "Name <addr>" string or
+// an { email, name } / { address, name } object (to/cc/bcc/replyTo accept
+// the same forms, singly or as arrays)
+await api.messaging.email.send({
+  from: 'Cameron Weeks <sender@example.com>',
+  to: 'recipient@example.com',
+  subject: 'Hello',
+  htmlBody: '<h1>Hello World!</h1>',
+});
+
 // Campaign Management
 await api.messaging.campaigns.tollFree.create({
   companyName: 'Acme Corp',
