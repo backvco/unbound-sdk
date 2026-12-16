@@ -1794,8 +1794,16 @@ export class VideoService {
   }
 
   /**
-   * Name this always-on room screen.
-   * @param {{name: string}} body
+   * Admin: every conference room in the account, with its paired screens.
+   * @returns {Promise<Array<{id: string, name: string, location: string, email: string, createdAt: string, screens: Array}>>}
+   */
+  async listMeetRooms() {
+    return internalRequest(this.sdk, '/video/meet-rooms', 'GET');
+  }
+
+  /**
+   * Admin: define a conference room.
+   * @param {{name: string, location?: string}} body
    */
   async createMeetRoom(body) {
     this.sdk.validateParams(
@@ -1805,9 +1813,117 @@ export class VideoService {
     return internalRequest(this.sdk, '/video/meet-rooms', 'POST', { body });
   }
 
-  /** @returns {Promise<{rooms: Array}>} */
-  async listMeetRooms() {
-    return internalRequest(this.sdk, '/video/meet-rooms', 'GET');
+  /**
+   * Admin: rename or move a conference room.
+   * @param {string} meetRoomId
+   * @param {{name?: string, location?: string}} body
+   */
+  async updateMeetRoom(meetRoomId, body) {
+    this.sdk.validateParams(
+      { meetRoomId },
+      { meetRoomId: { type: 'string', required: true } },
+    );
+    return internalRequest(this.sdk, `/video/meet-rooms/${meetRoomId}`, 'PUT', {
+      body: body || {},
+    });
+  }
+
+  /**
+   * Admin: delete a conference room and unpair all of its screens.
+   * @param {string} meetRoomId
+   */
+  async deleteMeetRoom(meetRoomId) {
+    this.sdk.validateParams(
+      { meetRoomId },
+      { meetRoomId: { type: 'string', required: true } },
+    );
+    return internalRequest(
+      this.sdk,
+      `/video/meet-rooms/${meetRoomId}`,
+      'DELETE',
+    );
+  }
+
+  /**
+   * Admin: pair a screen to a room with the code it shows.
+   * @param {string} meetRoomId
+   * @param {{code: string, role?: 'main'|'display'|'board', name?: string}} body
+   */
+  async pairMeetRoomScreen(meetRoomId, body) {
+    this.sdk.validateParams(
+      { meetRoomId, code: body?.code },
+      {
+        meetRoomId: { type: 'string', required: true },
+        code: { type: 'string', required: true },
+      },
+    );
+    return internalRequest(
+      this.sdk,
+      `/video/meet-rooms/${meetRoomId}/screens`,
+      'POST',
+      { body },
+    );
+  }
+
+  /**
+   * Admin: unpair a screen. It returns to showing a pairing code.
+   * @param {string} meetRoomId
+   * @param {string} screenId
+   */
+  async revokeMeetRoomScreen(meetRoomId, screenId) {
+    this.sdk.validateParams(
+      { meetRoomId, screenId },
+      {
+        meetRoomId: { type: 'string', required: true },
+        screenId: { type: 'string', required: true },
+      },
+    );
+    return internalRequest(
+      this.sdk,
+      `/video/meet-rooms/${meetRoomId}/screens/${screenId}`,
+      'DELETE',
+    );
+  }
+
+  /**
+   * Rooms anyone can invite to a meeting.
+   * @returns {Promise<Array<{id: string, name: string, location: string, email: string}>>}
+   */
+  async listMeetRoomDirectory() {
+    return internalRequest(this.sdk, '/video/meet-rooms/directory', 'GET');
+  }
+
+  /**
+   * Paired screen: which room and screen this browser is.
+   * @returns {Promise<{room: object, screen: {id: string, role: string, name: string}}>}
+   */
+  async getMyMeetRoom() {
+    return internalRequest(this.sdk, '/video/meet-rooms/me', 'GET');
+  }
+
+  /**
+   * Unpaired screen: get a pairing code to show. No sign-in needed.
+   * @returns {Promise<{pairId: string, code: string, expiresIn: number}>}
+   */
+  async startMeetRoomPairing() {
+    return internalRequest(this.sdk, '/meet-room-pair/start', 'POST', {
+      body: {},
+    });
+  }
+
+  /**
+   * Unpaired screen: wait (long-poll, ~25s) for an admin to enter the code.
+   * @param {string} pairId
+   * @returns {Promise<{status: 'pending'|'expired'|'paired', room?: object, screen?: object}>}
+   */
+  async waitMeetRoomPairing(pairId) {
+    this.sdk.validateParams(
+      { pairId },
+      { pairId: { type: 'string', required: true } },
+    );
+    return internalRequest(this.sdk, '/meet-room-pair/wait', 'POST', {
+      body: { pairId },
+    });
   }
 
   /**
