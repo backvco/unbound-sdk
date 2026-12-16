@@ -1845,21 +1845,19 @@ export class VideoService {
   }
 
   /**
-   * Admin: pair a screen to a room with the code it shows.
+   * Admin: generate a one-time code to type on a screen to pair it to this room.
    * @param {string} meetRoomId
-   * @param {{code: string, role?: 'main'|'display'|'board', name?: string}} body
+   * @param {{role?: 'main'|'display'|'board', name?: string}} [body]
+   * @returns {Promise<{code: string, expiresAt: string, expiresIn: number}>}
    */
-  async pairMeetRoomScreen(meetRoomId, body) {
+  async createMeetRoomPairCode(meetRoomId, body = {}) {
     this.sdk.validateParams(
-      { meetRoomId, code: body?.code },
-      {
-        meetRoomId: { type: 'string', required: true },
-        code: { type: 'string', required: true },
-      },
+      { meetRoomId },
+      { meetRoomId: { type: 'string', required: true } },
     );
     return internalRequest(
       this.sdk,
-      `/video/meet-rooms/${meetRoomId}/screens`,
+      `/video/meet-rooms/${meetRoomId}/pair-codes`,
       'POST',
       { body },
     );
@@ -1902,27 +1900,18 @@ export class VideoService {
   }
 
   /**
-   * Unpaired screen: get a pairing code to show. No sign-in needed.
-   * @returns {Promise<{pairId: string, code: string, expiresIn: number}>}
+   * Unpaired screen: enter the code an admin generated. No sign-in needed;
+   * on success this browser becomes the room's screen.
+   * @param {string} code
+   * @returns {Promise<{room: object, screen: {id: string, role: string, name: string}}>}
    */
-  async startMeetRoomPairing() {
-    return internalRequest(this.sdk, '/meet-room-pair/start', 'POST', {
-      body: {},
-    });
-  }
-
-  /**
-   * Unpaired screen: wait (long-poll, ~25s) for an admin to enter the code.
-   * @param {string} pairId
-   * @returns {Promise<{status: 'pending'|'expired'|'paired', room?: object, screen?: object}>}
-   */
-  async waitMeetRoomPairing(pairId) {
+  async redeemMeetRoomPairCode(code) {
     this.sdk.validateParams(
-      { pairId },
-      { pairId: { type: 'string', required: true } },
+      { code },
+      { code: { type: 'string', required: true } },
     );
-    return internalRequest(this.sdk, '/meet-room-pair/wait', 'POST', {
-      body: { pairId },
+    return internalRequest(this.sdk, '/meet-room-pair/redeem', 'POST', {
+      body: { code },
     });
   }
 
