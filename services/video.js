@@ -1809,4 +1809,71 @@ export class VideoService {
   async listMeetRooms() {
     return internalRequest(this.sdk, '/video/meet-rooms', 'GET');
   }
+
+  /**
+   * Rotating 6-digit code a phone types (or scans) to control this room screen.
+   * @param {string} meetRoomId
+   * @returns {Promise<{code: string, expiresAt: string, rotateInSeconds: number}>}
+   */
+  async createMeetRoomRemoteCode(meetRoomId) {
+    this.sdk.validateParams(
+      { meetRoomId },
+      { meetRoomId: { type: 'string', required: true } },
+    );
+    return internalRequest(
+      this.sdk,
+      `/video/meet-rooms/${meetRoomId}/remote-code`,
+      'POST',
+      { body: {} },
+    );
+  }
+
+  /**
+   * Token the room screen uses to receive phone-remote commands.
+   * @param {string} meetRoomId
+   * @returns {Promise<{token: string, expiresAt: string, socket: {url: string, namespace: string}}>}
+   */
+  async createMeetRoomRemoteHost(meetRoomId) {
+    this.sdk.validateParams(
+      { meetRoomId },
+      { meetRoomId: { type: 'string', required: true } },
+    );
+    return internalRequest(
+      this.sdk,
+      `/video/meet-rooms/${meetRoomId}/remote-host`,
+      'POST',
+      { body: {} },
+    );
+  }
+
+  /**
+   * Disconnect every phone controlling this room screen.
+   * @param {string} meetRoomId
+   * @returns {Promise<{revoked: number}>}
+   */
+  async revokeMeetRoomRemotes(meetRoomId) {
+    this.sdk.validateParams(
+      { meetRoomId },
+      { meetRoomId: { type: 'string', required: true } },
+    );
+    return internalRequest(
+      this.sdk,
+      `/video/meet-rooms/${meetRoomId}/remote-revoke`,
+      'POST',
+      { body: {} },
+    );
+  }
+
+  /**
+   * Phone side: claim a room screen's code. No sign-in needed.
+   * @param {{code: string, label?: string}} body
+   * @returns {Promise<{token: string, expiresAt: string, roomName: string, socket: {url: string, namespace: string}}>}
+   */
+  async redeemMeetRemote(body) {
+    this.sdk.validateParams(
+      { code: body?.code },
+      { code: { type: 'string', required: true } },
+    );
+    return internalRequest(this.sdk, '/meet-remote/redeem', 'POST', { body });
+  }
 }
