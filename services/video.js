@@ -1970,6 +1970,43 @@ export class VideoService {
   }
 
   /**
+   * Admin: phones currently paired as remotes to this room.
+   * @param {string} meetRoomId
+   * @returns {Promise<{remotes: Array<{id: string, label: string, connectedAt: string, expiresAt: string}>}>}
+   */
+  async listMeetRoomRemotes(meetRoomId) {
+    this.sdk.validateParams(
+      { meetRoomId },
+      { meetRoomId: { type: 'string', required: true } },
+    );
+    return internalRequest(
+      this.sdk,
+      `/video/meet-rooms/${meetRoomId}/remotes`,
+      'GET',
+    );
+  }
+
+  /**
+   * Admin: disconnect one phone remote from this room.
+   * @param {string} meetRoomId
+   * @param {string} remoteId
+   */
+  async removeMeetRoomRemote(meetRoomId, remoteId) {
+    this.sdk.validateParams(
+      { meetRoomId, remoteId },
+      {
+        meetRoomId: { type: 'string', required: true },
+        remoteId: { type: 'string', required: true },
+      },
+    );
+    return internalRequest(
+      this.sdk,
+      `/video/meet-rooms/${meetRoomId}/remotes/${remoteId}`,
+      'DELETE',
+    );
+  }
+
+  /**
    * Phone side: claim a room screen's code. No sign-in needed.
    * @param {{code: string, label?: string}} body
    * @returns {Promise<{token: string, expiresAt: string, roomName: string, socket: {url: string, namespace: string}}>}
