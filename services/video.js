@@ -1993,6 +1993,14 @@ export class VideoService {
   }
 
   /**
+   * Paired screen: basic weather for the room's address (US, weather.gov).
+   * @returns {Promise<{weather: null | {location: string, updatedAt: string, current: object|null, today: object|null, days: Array<object>, moon: object, sun: object}}>}
+   */
+  async getMyMeetRoomWeather() {
+    return internalRequest(this.sdk, '/video/meet-rooms/me/weather', 'GET');
+  }
+
+  /**
    * Unpaired screen: enter the code an admin generated. No sign-in needed;
    * on success this browser becomes the room's screen.
    * @param {string} code
