@@ -1864,6 +1864,57 @@ export class VideoService {
   }
 
   /**
+   * Admin: pair a screen using the code the screen is showing.
+   * @param {string} meetRoomId
+   * @param {{code: string, role?: 'main'|'display'|'board', name?: string, isTouch?: boolean}} body
+   * @returns {Promise<{screen: object}>}
+   */
+  async claimMeetRoomScreenCode(meetRoomId, body = {}) {
+    this.sdk.validateParams(
+      { meetRoomId, code: body?.code },
+      {
+        meetRoomId: { type: 'string', required: true },
+        code: { type: 'string', required: true },
+      },
+    );
+    return internalRequest(
+      this.sdk,
+      `/video/meet-rooms/${meetRoomId}/screen-codes/claim`,
+      'POST',
+      { body },
+    );
+  }
+
+  /**
+   * Unpaired screen: get a code to show so an admin can pair it. No sign-in.
+   * @returns {Promise<{code: string, pairingId: string, waitToken: string, expiresAt: string}>}
+   */
+  async startMeetRoomScreenPairing() {
+    return internalRequest(this.sdk, '/meet-room-pair/screen-codes', 'POST', {
+      body: {},
+    });
+  }
+
+  /**
+   * Unpaired screen: wait (held request, ~25s) for an admin to claim the
+   * shown code. On `paired` this browser has become the room's screen.
+   * @param {{pairingId: string, waitToken: string}} body
+   * @returns {Promise<{status: 'pending'|'paired'|'expired', room?: object, screen?: object}>}
+   */
+  async waitMeetRoomScreenPairing(body = {}) {
+    this.sdk.validateParams(
+      { pairingId: body?.pairingId, waitToken: body?.waitToken },
+      {
+        pairingId: { type: 'string', required: true },
+        waitToken: { type: 'string', required: true },
+      },
+    );
+    return internalRequest(this.sdk, '/meet-room-pair/screen-codes/wait', 'POST', {
+      body,
+    });
+  }
+
+  /**
    * Admin: unpair a screen. It returns to showing a pairing code.
    * @param {string} meetRoomId
    * @param {string} screenId
