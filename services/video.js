@@ -1847,7 +1847,7 @@ export class VideoService {
   /**
    * Admin: generate a one-time code to type on a screen to pair it to this room.
    * @param {string} meetRoomId
-   * @param {{role?: 'main'|'display'|'board', name?: string}} [body]
+   * @param {{role?: 'main'|'display'|'board', name?: string, isTouch?: boolean}} [body]
    * @returns {Promise<{code: string, expiresAt: string, expiresIn: number}>}
    */
   async createMeetRoomPairCode(meetRoomId, body = {}) {
@@ -1881,6 +1881,48 @@ export class VideoService {
       `/video/meet-rooms/${meetRoomId}/screens/${screenId}`,
       'DELETE',
     );
+  }
+
+  /**
+   * Admin: change a paired screen's settings. Pass only what changes.
+   * `selectedDevices` picks the camera/mic/speaker the screen uses (deviceIds
+   * from the screen's reported `devices`); the screen applies it live.
+   * @param {string} meetRoomId
+   * @param {string} screenId
+   * @param {{name?: string, isTouch?: boolean, selectedDevices?: {videoinput?: string, audioinput?: string, audiooutput?: string}}} body
+   * @returns {Promise<{screen: object}>}
+   */
+  async updateMeetRoomScreen(meetRoomId, screenId, body = {}) {
+    this.sdk.validateParams(
+      { meetRoomId, screenId, body },
+      {
+        meetRoomId: { type: 'string', required: true },
+        screenId: { type: 'string', required: true },
+        body: { type: 'object', required: true },
+      },
+    );
+    return internalRequest(
+      this.sdk,
+      `/video/meet-rooms/${meetRoomId}/screens/${screenId}`,
+      'PUT',
+      { body },
+    );
+  }
+
+  /**
+   * Paired screen: report its cameras/mics/speakers, which ones are in use
+   * and whether any selected device is missing. Also marks the screen online.
+   * @param {{devices: Array<{kind: 'videoinput'|'audioinput'|'audiooutput', deviceId: string, label: string}>, selected?: {videoinput?: string, audioinput?: string, audiooutput?: string}, status?: {videoinput?: string, audioinput?: string, audiooutput?: string}, speakerSelectable?: boolean}} body
+   * @returns {Promise<{screen: object}>}
+   */
+  async reportMeetRoomScreenDevices(body) {
+    this.sdk.validateParams(
+      { body },
+      { body: { type: 'object', required: true } },
+    );
+    return internalRequest(this.sdk, '/video/meet-rooms/me/devices', 'PUT', {
+      body,
+    });
   }
 
   /**
