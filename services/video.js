@@ -1916,11 +1916,14 @@ export class VideoService {
   }
 
   /**
-   * Rotating 6-digit code a phone types (or scans) to control this room screen.
+   * The room screen's 6-digit remote code (shared by everyone in the room).
+   * Returns the current code unless `rotate` is true, which issues a new one
+   * and stops the old one working (e.g. after a meeting ends).
    * @param {string} meetRoomId
-   * @returns {Promise<{code: string, expiresAt: string, rotateInSeconds: number}>}
+   * @param {{rotate?: boolean}} [options]
+   * @returns {Promise<{code: string, expiresAt: string, rotated: boolean, rotateInSeconds: number}>}
    */
-  async createMeetRoomRemoteCode(meetRoomId) {
+  async createMeetRoomRemoteCode(meetRoomId, { rotate = false } = {}) {
     this.sdk.validateParams(
       { meetRoomId },
       { meetRoomId: { type: 'string', required: true } },
@@ -1929,7 +1932,7 @@ export class VideoService {
       this.sdk,
       `/video/meet-rooms/${meetRoomId}/remote-code`,
       'POST',
-      { body: {} },
+      { body: { rotate: rotate === true } },
     );
   }
 
