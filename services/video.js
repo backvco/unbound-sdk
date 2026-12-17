@@ -2076,7 +2076,7 @@ export class VideoService {
   /**
    * Admin: phones currently paired as remotes to this room.
    * @param {string} meetRoomId
-   * @returns {Promise<{remotes: Array<{id: string, label: string, connectedAt: string, expiresAt: string}>}>}
+   * @returns {Promise<{remotes: Array<{id: string, kind: 'phone'|'roomRemote', label: string, user: {id: string, name: string}|null, screenId: string|null, connectedAt: string, expiresAt: string}>}>}
    */
   async listMeetRoomRemotes(meetRoomId) {
     this.sdk.validateParams(
@@ -2121,5 +2121,34 @@ export class VideoService {
       { code: { type: 'string', required: true } },
     );
     return internalRequest(this.sdk, '/meet-remote/redeem', 'POST', { body });
+  }
+
+  /**
+   * Phone side, signed in: claim the room screen's code as the current user.
+   * The user must belong to the room's account.
+   * @param {{code: string, label?: string}} body
+   * @returns {Promise<{token: string, expiresAt: string, roomName: string, user: {id: string, name: string}, socket: {url: string, namespace: string}}>}
+   */
+  async redeemMeetRoomRemote(body) {
+    this.sdk.validateParams(
+      { code: body?.code },
+      { code: { type: 'string', required: true } },
+    );
+    return internalRequest(this.sdk, '/video/meet-room-remotes/redeem', 'POST', {
+      body,
+    });
+  }
+
+  /**
+   * Paired room remote device (e.g. an iPad left in the room): start a remote
+   * session for its room without a code.
+   * @returns {Promise<{token: string, expiresAt: string, roomName: string, socket: {url: string, namespace: string}}>}
+   */
+  async startMeetRoomRemoteSession() {
+    return internalRequest(
+      this.sdk,
+      '/video/meet-rooms/me/remote-session',
+      'POST',
+    );
   }
 }
