@@ -2091,6 +2091,27 @@ export class VideoService {
   }
 
   /**
+   * Admin: tell one paired room screen to reload its page.
+   * @param {string} meetRoomId
+   * @param {string} screenId
+   * @returns {Promise<{sent: boolean}>}
+   */
+  async reloadMeetRoomScreen(meetRoomId, screenId) {
+    this.sdk.validateParams(
+      { meetRoomId, screenId },
+      {
+        meetRoomId: { type: 'string', required: true },
+        screenId: { type: 'string', required: true },
+      },
+    );
+    return internalRequest(
+      this.sdk,
+      `/video/meet-rooms/${meetRoomId}/screens/${screenId}/reload`,
+      'POST',
+    );
+  }
+
+  /**
    * Admin: disconnect one phone remote from this room.
    * @param {string} meetRoomId
    * @param {string} remoteId
