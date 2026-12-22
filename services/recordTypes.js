@@ -14,6 +14,7 @@ export class RecordTypesService {
    * @param {Array|null} recordType.read - User IDs who can read (null = universal access)
    * @param {Array|null} recordType.update - User IDs who can update (null = universal access)
    * @param {Array|null} recordType.delete - User IDs who can delete (null = universal access)
+   * @param {Object} recordType.access - Explicit per-action intent: {create|read|update|delete: 'universal'|'restricted'}. 'universal' stores null regardless of the matching array; 'restricted' with an empty (or omitted) array is refused by the server rather than silently becoming universal.
    * @returns {Promise<Object>} Created recordType information
    * @example
    * // Create a recordType with mixed permissions
@@ -23,7 +24,8 @@ export class RecordTypesService {
    *   create: ['user1', 'user2'],  // Only specific users can create
    *   read: null,                  // Everyone can read
    *   update: ['admin1'],          // Only admin can update
-   *   delete: ['admin1']           // Only admin can delete
+   *   delete: ['admin1'],          // Only admin can delete
+   *   access: { create: 'restricted', read: 'universal', update: 'restricted', delete: 'restricted' },
    * });
    */
   async create({
@@ -33,6 +35,7 @@ export class RecordTypesService {
     update,
     read,
     delete: deleteUsers,
+    access,
   }) {
     this.sdk.validateParams(
       { name, description },
@@ -43,6 +46,7 @@ export class RecordTypesService {
         update: { type: 'array', required: false },
         read: { type: 'array', required: false },
         delete: { type: 'array', required: false },
+        access: { type: 'object', required: false },
       },
     );
 
@@ -51,6 +55,7 @@ export class RecordTypesService {
     if (update) recordTypeData.update = update;
     if (read) recordTypeData.read = read;
     if (deleteUsers) recordTypeData.delete = deleteUsers;
+    if (access) recordTypeData.access = access;
 
     const params = {
       body: recordTypeData,
@@ -76,6 +81,7 @@ export class RecordTypesService {
    * @param {Array} updates.remove.read - Remove these users from read permission
    * @param {Array} updates.remove.update - Remove these users from update permission
    * @param {Array} updates.remove.delete - Remove these users from delete permission
+   * @param {Object} updates.access - Explicit per-action intent for actions touched this call: {create|read|update|delete: 'universal'|'restricted'}. 'universal' stores null for that action (conflicts with an `add` for the same action). Omit an action here to leave it exactly as stored. If a touched action's add/remove would otherwise empty a restricted list, the server refuses the whole request (400) rather than reopening it to everyone - pass access.<action>='universal' when that's really the intent.
    * @returns {Promise<Object>} Updated recordType information
    * @example
    * // Add new users to create permission, remove a user from update
@@ -88,8 +94,13 @@ export class RecordTypesService {
    *     update: ['oldUser1']
    *   }
    * });
+   * @example
+   * // Explicitly reopen read access to everyone
+   * await sdk.recordTypes.update('recordTypeId', {
+   *   access: { read: 'universal' }
+   * });
    */
-  async update(id, { name, description, remove, add }) {
+  async update(id, { name, description, remove, add, access }) {
     this.sdk.validateParams(
       { id },
       {
@@ -98,6 +109,7 @@ export class RecordTypesService {
         description: { type: 'string', required: false },
         remove: { type: 'object', required: false },
         add: { type: 'object', required: false },
+        access: { type: 'object', required: false },
       },
     );
 
@@ -106,6 +118,7 @@ export class RecordTypesService {
     if (description) updateData.description = description;
     if (remove) updateData.remove = remove;
     if (add) updateData.add = add;
+    if (access) updateData.access = access;
 
     const params = {
       body: updateData,
