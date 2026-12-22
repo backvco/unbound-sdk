@@ -55,7 +55,7 @@ export class WebchatIdentityService {
    * @param {string} options.address
    * @param {boolean} [options.makePrimary] Only when they said yes.
    * @param {boolean} [options.remove]
-   * @returns {Promise<{status: 'codeSent'|'sentToStaff'|'alreadyOnFile'}>}
+   * @returns {Promise<{status: 'codeSent'|'sentToStaff'|'alreadyOnFile'|'notSaved'}>}
    */
   async changeChannel(engagementSessionId, options = {}) {
     const { type, address, makePrimary = false, remove = false } = options;
