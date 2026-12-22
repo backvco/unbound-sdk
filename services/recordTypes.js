@@ -200,6 +200,7 @@ export class RecordTypesService {
    * @param {number} options.limit - Items per page (default: 50, max: 100)
    * @param {string} options.sortBy - Sort field: 'name', 'createdAt', 'updatedAt' (default: 'name')
    * @param {string} options.sortOrder - Sort order: 'asc', 'desc' (default: 'asc')
+   * @param {boolean} options.includeAccess - Add `access` to each record type: everyone, or which groups and how many people (record type managers only)
    * @returns {Promise<Object>} Object containing recordTypes, pagination, and summary
    * @example
    * // List with search and pagination
@@ -230,6 +231,8 @@ export class RecordTypesService {
     if ('limit' in options) validationSchema.limit = { type: 'number' };
     if ('sortBy' in options) validationSchema.sortBy = { type: 'string' };
     if ('sortOrder' in options) validationSchema.sortOrder = { type: 'string' };
+    if ('includeAccess' in options)
+      validationSchema.includeAccess = { type: 'boolean' };
 
     if (Object.keys(validationSchema).length > 0) {
       this.sdk.validateParams(options, validationSchema);
@@ -241,6 +244,30 @@ export class RecordTypesService {
 
     const result = await internalRequest(this.sdk, '/recordTypes/', 'GET', params);
     return result;
+  }
+
+  /**
+   * Whether one person can open, edit and delete one record, and why.
+   * Needs permission to manage record types.
+   * @param {Object} options
+   * @param {string} options.userId - The person to check
+   * @param {string} options.recordId - The record to check
+   * @returns {Promise<{person: Object, record: Object, access: {read: Object, update: Object, delete: Object}}>}
+   *   Each action has `allowed` and `via`: 'everyone', 'person', 'group',
+   *   'super_admin', 'no_record_type', 'not_listed' or 'no_permission'.
+   */
+  async checkAccess({ userId, recordId }) {
+    this.sdk.validateParams(
+      { userId, recordId },
+      {
+        userId: { type: 'string', required: true },
+        recordId: { type: 'string', required: true },
+      },
+    );
+
+    return await internalRequest(this.sdk, '/recordTypes/access/check', 'GET', {
+      query: { userId, recordId },
+    });
   }
 }
 
