@@ -18,11 +18,13 @@ import { internalRequest } from '../base.js';
  * // Legacy (deprecated) usage still supported:
  * const result = await sdk.objects.query('users', { status: 'active' });
  */
+import { ContactChangesService } from './contactChanges.js';
 import { liveQuery } from './liveQuery.js';
 
 export class ObjectsService {
   constructor(sdk) {
     this.sdk = sdk;
+    this.contactChanges = new ContactChangesService(sdk);
   }
 
   /**

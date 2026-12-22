@@ -1,3 +1,4 @@
+import { WebchatIdentityService } from './webchatIdentity.js';
 import { internalRequest } from '../base.js';
 import { WebchatVisitorService } from './webchat/VisitorService.js';
 
@@ -197,6 +198,7 @@ export class WebchatConversationsService {
   constructor(sdk) {
     this.sdk = sdk;
     this.messages = new WebchatConversationMessagesService(sdk);
+    this.identity = new WebchatIdentityService(sdk);
   }
 
   /**
