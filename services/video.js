@@ -24,9 +24,10 @@ export class VideoService {
     lastName,
     tokenType = 'cookie',
     token,
+    screenSurface,
   ) {
     this.sdk.validateParams(
-      { room, password, email, name, firstName, lastName, tokenType, token },
+      { room, password, email, name, firstName, lastName, tokenType, token, screenSurface },
       {
         room: { type: 'string', required: true },
         password: { type: 'string', required: false },
@@ -36,6 +37,7 @@ export class VideoService {
         lastName: { type: 'string', required: false },
         tokenType: { type: 'string', required: true },
         token: { type: 'string', required: false },
+        screenSurface: { type: 'string', required: false },
       },
     );
 
@@ -49,6 +51,9 @@ export class VideoService {
         lastName,
         tokenType,
         token,
+        // 'display' = a meet room's second window, joining alongside its
+        // main screen instead of replacing it.
+        screenSurface,
       },
     };
     const result = await internalRequest(this.sdk, 
@@ -1765,13 +1770,45 @@ export class VideoService {
    * Claim a link code from the room screen.
    * @param {string} code
    */
-  async redeemBoardLink(code) {
+  async redeemBoardLink(code, { kind } = {}) {
     this.sdk.validateParams(
-      { code },
-      { code: { type: 'string', required: true } },
+      { code, kind },
+      {
+        code: { type: 'string', required: true },
+        kind: { type: 'string', required: false },
+      },
     );
     return internalRequest(this.sdk, '/video/board-link/redeem', 'POST', {
-      body: { code },
+      body: { code, kind },
+    });
+  }
+
+  /**
+   * Room screens only: a single-use code that lets a laptop share its screen
+   * to this room. Redeem it with redeemBoardLink(code, { kind: 'share' }).
+   * @returns {Promise<{code: string, expiresAt: string}>}
+   */
+  async createRoomShareLink() {
+    return internalRequest(
+      this.sdk,
+      '/video/meet-rooms/me/share-link',
+      'POST',
+      { body: {} },
+    );
+  }
+
+  /**
+   * Host only: mute the microphone of everyone else in the meeting.
+   * @param {string} roomId
+   * @returns {Promise<{muted: string[], failed: string[]}>}
+   */
+  async muteAll(roomId) {
+    this.sdk.validateParams(
+      { roomId },
+      { roomId: { type: 'string', required: true } },
+    );
+    return internalRequest(this.sdk, `/video/${roomId}/mute-all`, 'POST', {
+      body: {},
     });
   }
 

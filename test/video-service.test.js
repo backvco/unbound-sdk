@@ -169,3 +169,34 @@ describe('VideoService personal room methods', () => {
 		assert.equal(calls[0].method, 'POST');
 	});
 });
+
+describe('VideoService meet room sharing', () => {
+	test('joinRoom sends screenSurface only when given', async () => {
+		const { fakeSdk, calls } = buildFakeSdk();
+		const svc = new VideoService(fakeSdk);
+		await svc.joinRoom('r1', undefined, undefined, undefined, undefined, undefined, 'return', undefined, 'display');
+		await svc.joinRoom('r1');
+		assert.equal(calls[0].params.body.screenSurface, 'display');
+		assert.ok(!JSON.stringify(calls[1].params).includes('screenSurface'));
+	});
+
+	test('redeemBoardLink keeps the plain form and accepts a kind', async () => {
+		const { fakeSdk, calls } = buildFakeSdk();
+		const svc = new VideoService(fakeSdk);
+		await svc.redeemBoardLink('123456');
+		await svc.redeemBoardLink('123456', { kind: 'share' });
+		assert.equal(JSON.stringify(calls[0].params.body), '{"code":"123456"}');
+		assert.deepEqual(calls[1].params.body, { code: '123456', kind: 'share' });
+	});
+
+	test('createRoomShareLink and muteAll hit their routes', async () => {
+		const { fakeSdk, calls } = buildFakeSdk();
+		const svc = new VideoService(fakeSdk);
+		await svc.createRoomShareLink();
+		await svc.muteAll('r1');
+		assert.deepEqual(
+			calls.map((c) => `${c.method} ${c.endpoint}`),
+			['POST /video/meet-rooms/me/share-link', 'POST /video/r1/mute-all'],
+		);
+	});
+});
