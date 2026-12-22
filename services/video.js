@@ -427,15 +427,22 @@ export class VideoService {
    * @param {string} [input.peopleId]
    * @param {string} [input.engagementSessionId]
    */
-  async inviteByEmail(roomId, { to, peopleId, engagementSessionId } = {}) {
+  async inviteByEmail(
+    roomId,
+    { to, userIds, peopleId, engagementSessionId } = {},
+  ) {
+    const picked = Array.isArray(userIds) && userIds.length > 0;
     this.sdk.validateParams(
-      { roomId, to },
+      { roomId, to, userIds },
       {
         roomId: { type: 'string', required: true },
-        to: { type: 'array', required: true },
+        to: { type: 'array', required: !picked },
+        userIds: { type: 'array', required: false },
       },
     );
-    const body = { to };
+    const body = {};
+    if (to) body.to = to;
+    if (picked) body.userIds = userIds;
     if (peopleId) body.peopleId = peopleId;
     if (engagementSessionId) body.engagementSessionId = engagementSessionId;
     return internalRequest(this.sdk, `/video/${roomId}/invite`, 'POST', {
@@ -1839,6 +1846,22 @@ export class VideoService {
   }
 
   /**
+   * Room screen only: people and rooms this conference room may invite
+   * (names and ids, no addresses). Pass an id back as
+   * `inviteByEmail(roomId, { userIds: [id] })`.
+   * @param {{q?: string, offset?: number}} [options]
+   * @returns {Promise<{callAccess: 'everyone'|'groups'|'none', people: Array<{id: string, name: string}>, rooms: Array<{id: string, name: string, location: string|null}>, nextOffset: number|null}>}
+   */
+  async listMeetRoomPeople({ q, offset } = {}) {
+    const query = {};
+    if (q) query.q = q;
+    if (offset) query.offset = offset;
+    return internalRequest(this.sdk, '/video/meet-rooms/me/people', 'GET', {
+      query,
+    });
+  }
+
+  /**
    * Admin: define a conference room.
    * @param {{name: string, location?: string}} body
    */
@@ -1851,9 +1874,10 @@ export class VideoService {
   }
 
   /**
-   * Admin: rename or move a conference room.
+   * Admin: update a conference room. `callAccess` is who it can invite;
+   * `callGroupIds` applies when that is 'groups'.
    * @param {string} meetRoomId
-   * @param {{name?: string, location?: string}} body
+   * @param {{name?: string, location?: string, callAccess?: 'everyone'|'groups'|'none', callGroupIds?: string[]}} body
    */
   async updateMeetRoom(meetRoomId, body) {
     this.sdk.validateParams(

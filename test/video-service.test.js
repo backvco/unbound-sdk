@@ -200,3 +200,24 @@ describe('VideoService meet room sharing', () => {
 		);
 	});
 });
+
+describe('VideoService conference room invites', () => {
+	test('listMeetRoomPeople sends only the given filters', async () => {
+		const { fakeSdk, calls } = buildFakeSdk();
+		const svc = new VideoService(fakeSdk);
+		await svc.listMeetRoomPeople();
+		await svc.listMeetRoomPeople({ q: 'ada', offset: 50 });
+		assert.equal(calls[0].endpoint, '/video/meet-rooms/me/people');
+		assert.deepEqual(calls[0].params, { query: {} });
+		assert.deepEqual(calls[1].params, { query: { q: 'ada', offset: 50 } });
+	});
+
+	test('inviteByEmail accepts picked people without an address', async () => {
+		const { fakeSdk, calls } = buildFakeSdk();
+		const svc = new VideoService(fakeSdk);
+		await svc.inviteByEmail('r1', { userIds: ['u1'] });
+		await svc.inviteByEmail('r1', { to: ['a@example.com'] });
+		assert.deepEqual(calls[0].params.body, { userIds: ['u1'] });
+		assert.deepEqual(calls[1].params.body, { to: ['a@example.com'] });
+	});
+});
