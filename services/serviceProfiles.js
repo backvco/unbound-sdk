@@ -12,7 +12,7 @@ export class ServiceProfilesService {
    * List CC Profiles visible to the caller.
    * @param {Object} [options]
    * @param {string} [options.search] - matches name, spokenName, number or tags
-   * @param {'draft'|'live'|'paused'|'closed'} [options.status]
+   * @param {'draft'|'live'|'suspended'|'closed'} [options.status]
    * @param {string} [options.companyId] - only profiles linked to this company
    * @param {boolean} [options.shareable] - only profiles whose records another
    *   profile may share: the caller can change them. Medical ones are left out
@@ -137,9 +137,20 @@ export class ServiceProfilesService {
     return this.#transition(profileId, 'publish');
   }
 
-  /** @param {string} profileId @returns {Promise<Object>} profile */
-  async pause(profileId) {
-    return this.#transition(profileId, 'pause');
+  /**
+   * Stop a live profile's calls and messages, saying why.
+   * @param {string} profileId
+   * @param {Object} options
+   * @param {'unpaidBill'|'clientAsked'|'seasonal'|'other'} options.reason
+   * @param {string} [options.note] - up to 200 characters, required for 'other'
+   * @returns {Promise<Object>} profile
+   */
+  async suspend(profileId, { reason, note } = {}) {
+    this.sdk.validateParams(
+      { reason },
+      { reason: { type: 'string', required: true } },
+    );
+    return this.#transition(profileId, 'suspend', { body: { reason, note } });
   }
 
   /** @param {string} profileId @returns {Promise<Object>} profile */
@@ -152,7 +163,7 @@ export class ServiceProfilesService {
     return this.#transition(profileId, 'close');
   }
 
-  async #transition(profileId, action) {
+  async #transition(profileId, action, options) {
     this.sdk.validateParams(
       { profileId },
       { profileId: { type: 'string', required: true } },
@@ -161,6 +172,7 @@ export class ServiceProfilesService {
       this.sdk,
       `/serviceProfiles/${profileId}/${action}`,
       'POST',
+      ...(options ? [options] : []),
     );
   }
 
@@ -204,9 +216,9 @@ export class ServiceProfilesService {
   }
 
   /**
-   * Account-wide CC Profiles settings (label, fallback queue, default
+   * Account-wide CC Profiles settings (label and default
    * contact-match mode). contactScopeMode is never exposed here.
-   * @returns {Promise<{answersFor: string|null, labelOne: string, labelMany: string, fallbackQueueId: string|null, fallbackQueueName: string|null, contactMatchMode: string}>}
+   * @returns {Promise<{answersFor: string|null, labelOne: string, labelMany: string, contactMatchMode: string}>}
    */
   async getSettings() {
     return internalRequest(this.sdk, '/serviceProfiles/settings', 'GET');
@@ -218,7 +230,6 @@ export class ServiceProfilesService {
    * @param {'businesses'|'departments'|'brands'} [options.answersFor]
    * @param {string} [options.labelOne]
    * @param {string} [options.labelMany]
-   * @param {string} [options.fallbackQueueId]
    * @param {'off'|'matchOnly'|'matchAndCreate'} [options.contactMatchMode]
    * @returns {Promise<Object>} the same shape as getSettings()
    */

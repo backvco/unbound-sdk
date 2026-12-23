@@ -72,22 +72,33 @@ describe('ServiceProfilesService.update', () => {
 });
 
 describe('ServiceProfilesService status transitions', () => {
-  test('publish/pause/reopen/close each POST to their own path', async () => {
+  test('publish/suspend/reopen/close each POST to their own path', async () => {
     const { fakeSdk, calls } = buildFakeSdk();
     const svc = new ServiceProfilesService(fakeSdk);
     await svc.publish('sp-1');
-    await svc.pause('sp-1');
+    await svc.suspend('sp-1', { reason: 'other', note: 'Moving' });
     await svc.reopen('sp-1');
     await svc.close('sp-1');
     assert.deepEqual(
       calls.map((c) => [c.endpoint, c.method]),
       [
         ['/serviceProfiles/sp-1/publish', 'POST'],
-        ['/serviceProfiles/sp-1/pause', 'POST'],
+        ['/serviceProfiles/sp-1/suspend', 'POST'],
         ['/serviceProfiles/sp-1/reopen', 'POST'],
         ['/serviceProfiles/sp-1/close', 'POST'],
       ],
     );
+  });
+});
+
+describe('ServiceProfilesService.suspend', () => {
+  test('sends the reason and note', async () => {
+    const { fakeSdk, calls } = buildFakeSdk();
+    await new ServiceProfilesService(fakeSdk).suspend('sp-1', {
+      reason: 'other',
+      note: 'Moving',
+    });
+    assert.deepEqual(calls[0].params.body, { reason: 'other', note: 'Moving' });
   });
 });
 
