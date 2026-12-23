@@ -72,8 +72,11 @@ export class ServiceProfilesOnCallService {
    * @param {string} profileId
    * @returns {Promise<{items: Array<Object>, checkedAt: string}>} items:
    *   scheduleId, name, coverage, fallback, canManage, canEdit, now
-   *   { state, first, backup, ... }. With canManage also version, usedBy,
-   *   hasOtherClients, isLastOpenClient
+   *   { state, first, backup, ... }. A contact in first or backup has
+   *   phone { channelId, number }: null without a number, couldNotCheck when
+   *   it could not be read, number 'Hidden number' when the caller may not see
+   *   it. With canManage also version, usedBy, hasOtherClients,
+   *   isLastOpenClient
    */
   async list(profileId) {
     return this._request({ profileId }, "", "GET");
