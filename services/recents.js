@@ -169,10 +169,33 @@ export class RecentsService {
       { voicemailMessageId },
       { voicemailMessageId: { type: 'string', required: true } },
     );
-    return await internalRequest(this.sdk, 
+    return await internalRequest(this.sdk,
       `/recents/voicemail/${voicemailMessageId}/transcribe`,
       'POST',
       { body: {} },
     );
+  }
+
+  /**
+   * Contact history on the same address as a given task or call, scoped
+   * to CC Profiles (contract §8). The address and scope come from the
+   * stored task/call, never from the caller -- pass exactly one of
+   * taskId or cdrId.
+   *
+   * @param {Object} params
+   * @param {string} [params.taskId]
+   * @param {string} [params.cdrId]
+   * @returns {Promise<{items: Array<{id: string, kind: 'call'|'text'|'voicemail'|'fax'|'email', direction: string, at: string, summary: string, serviceProfileId: string|null, serviceProfileName: string|null, recordId: string}>, scope: 'separate'|'shared'|'none'}>}
+   */
+  async earlierContact({ taskId, cdrId } = {}) {
+    if (!taskId && !cdrId) {
+      throw new Error('earlierContact requires taskId or cdrId');
+    }
+    const query = {};
+    if (taskId) query.taskId = taskId;
+    if (cdrId) query.cdrId = cdrId;
+    return await internalRequest(this.sdk, '/recents/earlierContact', 'GET', {
+      query,
+    });
   }
 }
