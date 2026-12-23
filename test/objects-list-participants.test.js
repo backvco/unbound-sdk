@@ -46,3 +46,14 @@ describe('ObjectsService.addParticipant / removeParticipant', () => {
     assert.equal(calls[0].method, 'DELETE');
   });
 });
+
+describe('ObjectsService.queryV2', () => {
+  test('sends workingOnId only when given', async () => {
+    const { fakeSdk, calls } = buildFakeSdk();
+    const objects = new ObjectsService(fakeSdk);
+    await objects.queryV2({ query: 'SELECT id FROM people' });
+    await objects.queryV2({ query: 'SELECT id FROM people', workingOnId: 't1' });
+    assert.equal('workingOnId' in calls[0].params.body, false);
+    assert.equal(calls[1].params.body.workingOnId, 't1');
+  });
+});

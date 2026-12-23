@@ -202,9 +202,16 @@ export class ObjectsService {
    * @param {object} args
    * @param {string} args.query - UOQL query string
    * @param {boolean} [args.expandDetails=false] - Whether to expand related details
+   * @param {string} [args.workingOnId] - Task, call or email id. When it belongs
+   *   to a CC Profile, only that profile's records are returned.
    * @returns {Promise} Query results with pagination
    */
-  async queryV2({ query, expandDetails = false, isPublic = false }) {
+  async queryV2({
+    query,
+    expandDetails = false,
+    isPublic = false,
+    workingOnId,
+  }) {
     this.sdk.validateParams(
       { query },
       {
@@ -214,6 +221,7 @@ export class ObjectsService {
 
     const body = { query, expandDetails };
     if (isPublic) body.isPublic = isPublic;
+    if (workingOnId) body.workingOnId = workingOnId;
     const params = { body };
     return await internalRequest(this.sdk, '/object/query/v2', 'POST', params);
   }

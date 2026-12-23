@@ -15,7 +15,9 @@ export class ServiceProfilesService {
    * @param {'draft'|'live'|'paused'|'closed'} [options.status]
    * @param {string} [options.companyId] - only profiles linked to this company
    * @param {boolean} [options.shareable] - only profiles whose records another
-   *   profile may share: the caller can change them and they are not medical
+   *   profile may share: the caller can change them. Medical ones are left out
+   * @param {boolean} [options.medical] - with shareable: only medical ones,
+   *   for a profile that is medical itself
    * @param {string} [options.excludeId] - leave this profile out
    * @param {string} [options.cursor]
    * @param {number} [options.limit]
@@ -55,7 +57,15 @@ export class ServiceProfilesService {
    * @param {string[]} [options.accessGroupIds] - who can see it, null = all staff
    * @param {string} [options.shareRecordsWithProfileId] - use that profile's
    *   records instead of its own. The caller must be able to change that
-   *   profile. Not together with accessGroupIds, and never for medical.
+   *   profile. Not together with accessGroupIds. Medical only shares with
+   *   medical, after a confirmation (see confirmSamePracticeProfileIds).
+   * @param {string[]} [options.confirmSamePracticeProfileIds] - an admin
+   *   confirmed that these profiles are the same medical practice. Needed when
+   *   medical profiles share records. Without it, or when it does not name
+   *   every profile involved, the call is refused with a 409
+   *   `{ code: 'medical_confirmation_required', conflicts: [{id,name}] }`:
+   *   show those names, then repeat the call with their ids. Never fill it in
+   *   without asking.
    * @returns {Promise<Object>} profile + sharesRecordsWith [{id,name}]
    */
   async create(options) {
@@ -82,6 +92,7 @@ export class ServiceProfilesService {
    *   this changes every profile sharing them, listed in `alsoChanged`
    * @param {string|null} [options.shareRecordsWithProfileId] - an id to share
    *   that profile's records, null to go back to its own
+   * @param {string[]} [options.confirmSamePracticeProfileIds] - as in create()
    * @returns {Promise<Object>} profile + sharesRecordsWith, alsoChanged
    *   [{id,name}]
    */
