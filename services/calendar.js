@@ -94,6 +94,30 @@ export class CalendarService {
     );
   }
 
+  /**
+   * The caller's own private link to their on-call shifts. Their shifts are
+   * also in listEvents, with kind 'onCall' (view only).
+   * @returns {Promise<{exists: boolean, madeByYou: boolean, url: string|null}>}
+   */
+  async getOnCallLink() {
+    return internalRequest(this.sdk, '/calendar/onCall/link', 'GET');
+  }
+
+  /**
+   * @param {{replace?: boolean}} [options] - replace: a new address, the old
+   *   one stops at once
+   * @returns {Promise<{exists: boolean, madeByYou: boolean, url: string|null}>}
+   */
+  async createOnCallLink(options = {}) {
+    return internalRequest(this.sdk, '/calendar/onCall/link', 'POST', {
+      body: options,
+    });
+  }
+
+  async deleteOnCallLink() {
+    return internalRequest(this.sdk, '/calendar/onCall/link', 'DELETE');
+  }
+
   async listEvents({ calendarIds, from, to, expand, q } = {}) {
     const query = {};
     if (calendarIds) {

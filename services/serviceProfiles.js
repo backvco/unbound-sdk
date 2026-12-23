@@ -1,4 +1,5 @@
 import { internalRequest } from '../base.js';
+import { ServiceProfilesOnCallService } from './serviceProfilesOnCall.js';
 
 // CC Profiles (plans/tas-build-1-contract.md §4/§5). Mounted at
 // /serviceProfiles (checkApiAuth). numbers/availableNumbers/
@@ -6,6 +7,7 @@ import { internalRequest } from '../base.js';
 export class ServiceProfilesService {
   constructor(sdk) {
     this.sdk = sdk;
+    this.onCall = new ServiceProfilesOnCallService(sdk);
   }
 
   /**
