@@ -75,6 +75,12 @@ const CASES = [
     { version: 1 },
   ],
   [
+    (s) => s.tradeShifts("p1", "s1", { version: 1, turns: [] }),
+    "POST",
+    `${base}/s1/trades`,
+    { version: 1, turns: [] },
+  ],
+  [
     (s) => s.removeShift("p1", "s1", "x1", { version: 1 }),
     "DELETE",
     `${base}/s1/shifts/x1`,

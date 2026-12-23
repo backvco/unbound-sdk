@@ -237,6 +237,28 @@ export class ServiceProfilesOnCallService {
   }
 
   /**
+   * Two people trade turns, saved together or not at all. 409
+   * `oncall_shift_overlap` when a change already covers one of the turns, 409
+   * `oncall_turn_not_theirs` when a turn is not theirs any more.
+   * @param {string} profileId
+   * @param {string} scheduleId
+   * @param {{version: number, level?: 'first'|'backup',
+   *   turns: Array<{person: OnCallPerson, startAt?: string, endAt: string,
+   *   note?: string}>}} trade - turns: the two turns, each with the person who
+   *   takes it. startAt: default now
+   * @returns {Promise<{scheduleId: string, shiftIds: string[],
+   *   version: number}>}
+   */
+  async tradeShifts(profileId, scheduleId, trade) {
+    return this._request(
+      { profileId, scheduleId },
+      `/${scheduleId}/trades`,
+      "POST",
+      { body: trade },
+    );
+  }
+
+  /**
    * Back to the normal turn. A change that is running ends now.
    * @param {string} profileId
    * @param {string} scheduleId
