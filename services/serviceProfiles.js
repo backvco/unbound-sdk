@@ -13,6 +13,7 @@ export class ServiceProfilesService {
    * @param {Object} [options]
    * @param {string} [options.search] - matches name, spokenName, number or tags
    * @param {'draft'|'live'|'paused'|'closed'} [options.status]
+   * @param {string} [options.companyId] - only profiles linked to this company
    * @param {string} [options.cursor]
    * @param {number} [options.limit]
    * @returns {Promise<{items: Array<Object>, nextCursor: string|null}>}
