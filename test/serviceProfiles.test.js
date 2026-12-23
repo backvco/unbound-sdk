@@ -161,6 +161,59 @@ describe('ServiceProfilesService numbers', () => {
   });
 });
 
+describe('ServiceProfilesService channels', () => {
+  test('channels GETs /serviceProfiles/:id/channels', async () => {
+    const { fakeSdk, calls } = buildFakeSdk();
+    await new ServiceProfilesService(fakeSdk).channels('sp-1');
+    assert.equal(calls[0].endpoint, '/serviceProfiles/sp-1/channels');
+    assert.equal(calls[0].method, 'GET');
+  });
+
+  test('availableChannels GETs /serviceProfiles/:id/channels/available with type + query', async () => {
+    const { fakeSdk, calls } = buildFakeSdk();
+    await new ServiceProfilesService(fakeSdk).availableChannels(
+      'sp-1',
+      'mailbox',
+      { search: 'sales' },
+    );
+    assert.equal(
+      calls[0].endpoint,
+      '/serviceProfiles/sp-1/channels/available',
+    );
+    assert.equal(calls[0].method, 'GET');
+    assert.deepEqual(calls[0].params.query, {
+      search: 'sales',
+      type: 'mailbox',
+    });
+  });
+
+  test('addChannel POSTs /serviceProfiles/:id/channels with type + id', async () => {
+    const { fakeSdk, calls } = buildFakeSdk();
+    await new ServiceProfilesService(fakeSdk).addChannel(
+      'sp-1',
+      'faxMailbox',
+      'fm-1',
+    );
+    assert.equal(calls[0].endpoint, '/serviceProfiles/sp-1/channels');
+    assert.equal(calls[0].method, 'POST');
+    assert.deepEqual(calls[0].params.body, { type: 'faxMailbox', id: 'fm-1' });
+  });
+
+  test('removeChannel DELETEs /serviceProfiles/:id/channels/:type/:id', async () => {
+    const { fakeSdk, calls } = buildFakeSdk();
+    await new ServiceProfilesService(fakeSdk).removeChannel(
+      'sp-1',
+      'webchatWidget',
+      'w-1',
+    );
+    assert.equal(
+      calls[0].endpoint,
+      '/serviceProfiles/sp-1/channels/webchatWidget/w-1',
+    );
+    assert.equal(calls[0].method, 'DELETE');
+  });
+});
+
 describe('ServiceProfilesService settings', () => {
   test('getSettings/updateSettings hit /serviceProfiles/settings', async () => {
     const { fakeSdk, calls } = buildFakeSdk();

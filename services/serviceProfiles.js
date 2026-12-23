@@ -291,6 +291,98 @@ export class ServiceProfilesService {
       'DELETE',
     );
   }
+
+  /**
+   * Channels (mailbox/faxMailbox/webchatWidget) currently owned by this
+   * profile (contract §8).
+   * @param {string} profileId
+   * @returns {Promise<{items: Array<{type: string, id: string, name: string|null, serviceProfileId: string}>}>}
+   */
+  async channels(profileId) {
+    this.sdk.validateParams(
+      { profileId },
+      { profileId: { type: 'string', required: true } },
+    );
+    return internalRequest(
+      this.sdk,
+      `/serviceProfiles/${profileId}/channels`,
+      'GET',
+    );
+  }
+
+  /**
+   * Channels of one kind no profile owns yet.
+   * @param {string} profileId
+   * @param {'mailbox'|'faxMailbox'|'webchatWidget'} type
+   * @param {Object} [options]
+   * @param {string} [options.search]
+   * @param {number} [options.limit]
+   * @returns {Promise<{items: Array<{type: string, id: string, name: string|null, serviceProfileId: string|null}>}>}
+   */
+  async availableChannels(profileId, type, options = {}) {
+    this.sdk.validateParams(
+      { profileId, type },
+      {
+        profileId: { type: 'string', required: true },
+        type: { type: 'string', required: true },
+      },
+    );
+    return internalRequest(
+      this.sdk,
+      `/serviceProfiles/${profileId}/channels/available`,
+      'GET',
+      { query: { ...options, type } },
+    );
+  }
+
+  /**
+   * Give an existing mailbox/faxMailbox/webchatWidget to this profile.
+   * Personal mailboxes (a userId set) are refused.
+   * @param {string} profileId
+   * @param {'mailbox'|'faxMailbox'|'webchatWidget'} type
+   * @param {string} channelId
+   * @returns {Promise<Object>} the updated channel
+   */
+  async addChannel(profileId, type, channelId) {
+    this.sdk.validateParams(
+      { profileId, type, channelId },
+      {
+        profileId: { type: 'string', required: true },
+        type: { type: 'string', required: true },
+        channelId: { type: 'string', required: true },
+      },
+    );
+    return internalRequest(
+      this.sdk,
+      `/serviceProfiles/${profileId}/channels`,
+      'POST',
+      { body: { type, id: channelId } },
+    );
+  }
+
+  /**
+   * Take a channel back from this profile; its earlier record type is
+   * restored.
+   * @param {string} profileId
+   * @param {'mailbox'|'faxMailbox'|'webchatWidget'} type
+   * @param {string} channelId
+   * @returns {Promise<Object>} the updated channel
+   */
+  async removeChannel(profileId, type, channelId) {
+    this.sdk.validateParams(
+      { profileId, type, channelId },
+      {
+        profileId: { type: 'string', required: true },
+        type: { type: 'string', required: true },
+        channelId: { type: 'string', required: true },
+      },
+    );
+    return internalRequest(
+      this.sdk,
+      `/serviceProfiles/${profileId}/channels/${type}/${channelId}`,
+      'DELETE',
+    );
+  }
 }
 
 export default ServiceProfilesService;
