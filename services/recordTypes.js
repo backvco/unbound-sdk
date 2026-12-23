@@ -200,6 +200,8 @@ export class RecordTypesService {
    * @param {number} options.limit - Items per page (default: 50, max: 100)
    * @param {string} options.sortBy - Sort field: 'name', 'createdAt', 'updatedAt' (default: 'name')
    * @param {string} options.sortOrder - Sort order: 'asc', 'desc' (default: 'asc')
+   * @param {'exclude'|'only'|'include'} options.profileOwned - Record types made for CC Profiles. Left out by default;
+   *   'only' or 'include' return the ones the caller can read, marked with `isProfileOwned` and `serviceProfileId`
    * @param {boolean} options.includeAccess - Add `access` to each record type: everyone, or which groups and how many people (record type managers only)
    * @returns {Promise<Object>} Object containing recordTypes, pagination, and summary
    * @example
@@ -231,6 +233,8 @@ export class RecordTypesService {
     if ('limit' in options) validationSchema.limit = { type: 'number' };
     if ('sortBy' in options) validationSchema.sortBy = { type: 'string' };
     if ('sortOrder' in options) validationSchema.sortOrder = { type: 'string' };
+    if ('profileOwned' in options)
+      validationSchema.profileOwned = { type: 'string' };
     if ('includeAccess' in options)
       validationSchema.includeAccess = { type: 'boolean' };
 

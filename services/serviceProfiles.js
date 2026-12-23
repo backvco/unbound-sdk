@@ -14,6 +14,9 @@ export class ServiceProfilesService {
    * @param {string} [options.search] - matches name, spokenName, number or tags
    * @param {'draft'|'live'|'paused'|'closed'} [options.status]
    * @param {string} [options.companyId] - only profiles linked to this company
+   * @param {boolean} [options.shareable] - only profiles whose records another
+   *   profile may share: the caller can change them and they are not medical
+   * @param {string} [options.excludeId] - leave this profile out
    * @param {string} [options.cursor]
    * @param {number} [options.limit]
    * @returns {Promise<{items: Array<Object>, nextCursor: string|null}>}
@@ -28,7 +31,8 @@ export class ServiceProfilesService {
    * Get one CC Profile.
    * @param {string} profileId
    * @returns {Promise<Object>} profile + companyName, defaultQueueName,
-   *   accessGroups [{id,name}], numbers, version
+   *   accessGroups [{id,name}], numbers, version,
+   *   recordSharing { mode: 'own'|'shared'|'common', canShare, profiles }
    */
   async get(profileId) {
     this.sdk.validateParams(
@@ -48,8 +52,11 @@ export class ServiceProfilesService {
    * @param {string} [options.spokenName]
    * @param {string} [options.companyId]
    * @param {string} [options.defaultQueueId]
-   * @param {string[]} [options.accessGroupIds]
-   * @returns {Promise<Object>} profile
+   * @param {string[]} [options.accessGroupIds] - who can see it, null = all staff
+   * @param {string} [options.shareRecordsWithProfileId] - use that profile's
+   *   records instead of its own. The caller must be able to change that
+   *   profile. Not together with accessGroupIds, and never for medical.
+   * @returns {Promise<Object>} profile + sharesRecordsWith [{id,name}]
    */
   async create(options) {
     this.sdk.validateParams(
@@ -71,7 +78,12 @@ export class ServiceProfilesService {
    * @param {string} profileId
    * @param {Object} options
    * @param {number} options.version
-   * @returns {Promise<Object>} profile
+   * @param {string[]|null} [options.accessGroupIds] - when records are shared
+   *   this changes every profile sharing them, listed in `alsoChanged`
+   * @param {string|null} [options.shareRecordsWithProfileId] - an id to share
+   *   that profile's records, null to go back to its own
+   * @returns {Promise<Object>} profile + sharesRecordsWith, alsoChanged
+   *   [{id,name}]
    */
   async update(profileId, options) {
     this.sdk.validateParams(

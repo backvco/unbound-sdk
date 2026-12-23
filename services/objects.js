@@ -107,6 +107,10 @@ export class ObjectsService {
    * Legacy usage (deprecated, but supported):
    * sdk.objects.query('users', { 'select[]': ['id', 'name'], status: 'active' })
    *
+   * `where.workingOnId` (a task, call or email id) is not a column: when that
+   * work belongs to a CC Profile, only that profile's records are returned. On
+   * create, `body.workingOnId` files the new record with the same profile.
+   *
    * @param {object} args - Query parameters
    * @returns {Promise} Query results
    */
