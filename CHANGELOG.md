@@ -1,3 +1,7 @@
+## 4.13.205
+
+- feat: `sdk.taskRouter.task.update` accepts `fields`, saving standard and custom fields on the task (`callReason`, `urgency`, `callbackNumber`, `callerName`, `regardingName`, `messageFor`, `subject`, `name__c`). The answer lists `savedFields`.
+
 ## 4.13.181
 
 - feat: `sdk.messaging.email.send` accepts `replyType` ('reply' | 'replyAll' | 'forward') and forwards it in the request body, matching `createDraft`. API flags the parent message (\Answered, or $Forwarded for 'forward').

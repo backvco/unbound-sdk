@@ -970,7 +970,8 @@ export class TaskService {
    * @param {string} [options.disposition] - The disposition code or outcome for the task (e.g., 'resolved', 'escalated', 'callback-scheduled')
    * @param {boolean} [options.botEligible] - Routing flag. `false` = never offer this task to bot workers (human only); `true` re-allows bots
    * @param {?string} [options.humanFollowUp] - What a human still owes this customer: 'callback' | 'message' | 'dispatch' | 'quote' | 'other', or null to clear. Read by the caller-hangup safety net so an abandoned call with this set releases to the queue instead of completing.
-   * @returns {Promise<Object>} Object containing the task ID
+   * @param {Object} [options.fields] - Field names and values to save on the task: `subject`, the standard fields `callReason`, `urgency` ('routine' | 'urgent' | 'emergency'), `callbackNumber`, `callerName`, `regardingName`, `messageFor`, and the account's custom task fields (`name__c`). A blank value clears a field. Any other name is refused and nothing is saved.
+   * @returns {Promise<Object>} Object containing the task ID, and `savedFields` (names) when `fields` was sent
    * @returns {string} result.taskId - The task ID that was updated
    *
    * @example
@@ -1001,6 +1002,13 @@ export class TaskService {
    * @example
    * // Human-only routing: bot workers are no longer offered this task
    * await sdk.taskRouter.task.update({ taskId: 'task789', botEligible: false });
+   *
+   * @example
+   * // Save what the caller said to fields on the task
+   * await sdk.taskRouter.task.update({
+   *   taskId: 'task789',
+   *   fields: { callReason: 'No heat', urgency: 'urgent', unit__c: '4B' }
+   * });
    */
   async update(options = {}) {
     const {
@@ -1013,6 +1021,7 @@ export class TaskService {
       sentiment,
       botEligible,
       humanFollowUp,
+      fields,
     } = options;
 
     this.sdk.validateParams(
@@ -1026,6 +1035,7 @@ export class TaskService {
         sentiment,
         botEligible,
         humanFollowUp,
+        fields,
       },
       {
         taskId: { type: 'string', required: true },
@@ -1039,6 +1049,7 @@ export class TaskService {
         // validateParams already skips type-checking a null value (see
         // base.js) -- 'string' here only constrains the non-null case.
         humanFollowUp: { type: 'string', required: false },
+        fields: { type: 'object', required: false },
       },
     );
 
@@ -1078,6 +1089,10 @@ export class TaskService {
 
     if (sentiment !== undefined) {
       params.body.sentiment = sentiment;
+    }
+
+    if (fields !== undefined) {
+      params.body.fields = fields;
     }
 
     const result = await internalRequest(this.sdk, '/taskRouter/tasks/', 'PUT', params);

@@ -110,3 +110,17 @@ describe('TaskService.update humanFollowUp', () => {
     assert.equal('humanFollowUp' in calls[0].params.body, false);
   });
 });
+
+describe('TaskService.update fields', () => {
+  test('sends fields as given, and leaves them out when not given', async () => {
+    const { fakeSdk, calls } = buildFakeSdk();
+    const service = new TaskService(fakeSdk);
+    const fields = { callReason: 'No heat', urgency: 'urgent', unit__c: null };
+    await service.update({ taskId: 'task-1', fields });
+    await service.update({ taskId: 'task-1', subject: 'x' });
+    assert.equal(calls[0].endpoint, '/taskRouter/tasks/');
+    assert.equal(calls[0].method, 'PUT');
+    assert.deepEqual(calls[0].params.body, { taskId: 'task-1', fields });
+    assert.deepEqual(calls[1].params.body, { taskId: 'task-1', subject: 'x' });
+  });
+});
