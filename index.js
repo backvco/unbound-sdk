@@ -40,6 +40,7 @@ import { DriveService } from './services/drive.js';
 import { EnrollService } from './services/enroll.js';
 import { PhoneNumbersService } from './services/phoneNumbers.js';
 import { RecordTypesService } from './services/recordTypes.js';
+import { ServiceProfilesService } from './services/serviceProfiles.js';
 import { GenerateIdService } from './services/generateId.js';
 import { EngagementMetricsService } from './services/engagementMetrics.js';
 import { TaskRouterService } from './services/taskRouter.js';
@@ -171,6 +172,7 @@ class UnboundSDK extends BaseSDK {
     this.enroll = new EnrollService(this);
     this.phoneNumbers = new PhoneNumbersService(this);
     this.recordTypes = new RecordTypesService(this);
+    this.serviceProfiles = new ServiceProfilesService(this);
     this.generateId = new GenerateIdService(this);
     this.engagementMetrics = new EngagementMetricsService(this);
     this.taskRouter = new TaskRouterService(this);
@@ -400,6 +402,7 @@ export {
   RecordTypesService,
   UserRecordTypeDefaultsService,
 } from './services/recordTypes.js';
+export { ServiceProfilesService } from './services/serviceProfiles.js';
 export { GenerateIdService } from './services/generateId.js';
 export { EngagementMetricsService } from './services/engagementMetrics.js';
 export { TaskRouterService } from './services/taskRouter.js';
