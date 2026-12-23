@@ -6,19 +6,62 @@ const BASE = { type: 'object', required: true };
 // Simple scripts (Setup > Scripts): the words and questions an agent sees on a
 // task. Each one is a script workflow underneath. Mounted at /scripts.
 // Anyone who may read workflows can read; writing needs permission to manage
-// CC Profiles or the whole contact center, else 403 `missing_scope`.
+// CC Profiles, workflows or the whole contact center, else 403 `missing_scope`.
 export class ScriptsService {
   constructor(sdk) {
     this.sdk = sdk;
   }
 
   /**
+   * A page of scripts.
+   * @param {Object} [options]
+   * @param {string} [options.search] - in the name
+   * @param {string} [options.serviceProfileId] - made for this CC Profile. The
+   *   first page then has `inUse`: what its calls get now, wherever it was made
+   * @param {boolean} [options.shared] - only those every queue and CC Profile
+   *   can use
+   * @param {boolean} [options.used] - by a queue or CC Profile, or by none
+   * @param {boolean} [options.published] - has a published version, or none
+   * @param {string} [options.folderId]
+   * @param {'name'|'updatedAt'} [options.sort='name']
+   * @param {'asc'|'desc'} [options.order='asc']
+   * @param {string} [options.cursor] - nextCursor of the page before
+   * @param {number} [options.limit=50] - at most 100
    * @returns {Promise<{items: Array<{id, name, mode: 'simple'|'advanced',
    *   isPublished: boolean, hasDraft: boolean,
-   *   usedBy: {queues: number, profiles: number}, updatedAt}>}>}
+   *   usedBy: {queues: number, profiles: number}, serviceProfileId,
+   *   serviceProfileName, folderId, updatedAt}>, nextCursor: string|null,
+   *   total?: number, inUse?: {from: 'profile'|'queue', script: Object|null}
+   *   |null}>} total and inUse are on the first page only
    */
-  async list() {
-    return internalRequest(this.sdk, '/scripts', 'GET');
+  async list(options = {}) {
+    const query = {};
+    for (const key of ['search', 'serviceProfileId', 'folderId', 'sort', 'order', 'cursor', 'limit']) {
+      if (options[key]) query[key] = options[key];
+    }
+    if (options.shared) query.shared = 'yes';
+    for (const key of ['used', 'published']) {
+      if (options[key] !== undefined) query[key] = options[key] ? 'yes' : 'no';
+    }
+    return internalRequest(this.sdk, '/scripts', 'GET', { query });
+  }
+
+  /**
+   * The published scripts that can be chosen: for a CC Profile its own first,
+   * then the shared ones. Without a profile, for a queue, the shared ones.
+   * @param {Object} [options]
+   * @param {string} [options.serviceProfileId]
+   * @param {string} [options.search]
+   * @param {number} [options.limit=50] - at most 100
+   * @returns {Promise<{items: Array<{id, name, mode, isShared: boolean}>,
+   *   hasMore: boolean}>}
+   */
+  async choices({ serviceProfileId, search, limit } = {}) {
+    const query = {};
+    if (serviceProfileId) query.serviceProfileId = serviceProfileId;
+    if (search) query.search = search;
+    if (limit) query.limit = limit;
+    return internalRequest(this.sdk, '/scripts/choices', 'GET', { query });
   }
 
   /**
@@ -29,7 +72,8 @@ export class ScriptsService {
    * @returns {Promise<{id, name, mode, script: {opening, questions, closing,
    *   addToDescription}|null, version: {id, rev, isPublished, isCurrent}|null,
    *   versions: Array<Object>, problems: Array<{message, question?}>,
-   *   usedBy}>} script is null for one made in the workflow builder
+   *   usedBy, folderId, serviceProfileId, serviceProfileName}>} script is null
+   *   for one made in the workflow builder
    */
   async get(scriptId, { versionId } = {}) {
     this.sdk.validateParams({ scriptId }, { scriptId: ID });
@@ -39,9 +83,12 @@ export class ScriptsService {
   }
 
   /**
-   * The fields an answer can be saved to.
+   * The fields an answer can be saved to, and the values a question can start
+   * with (`startWith: {from: path}`): of the call, a record or the CC Profile.
    * @returns {Promise<{groups: Array<{object: string, fields: Array<{path,
-   *   label, fits: string[], maxLength?, options?, isCustom?}>}>}>}
+   *   label, fits: string[], maxLength?, options?, isCustom?}>}>,
+   *   sources: Array<{object: string, fields: Array<{path, label,
+   *   starts: string[]}>}>}>}
    */
   async fields() {
     return internalRequest(this.sdk, '/scripts/fields', 'GET');
@@ -52,13 +99,16 @@ export class ScriptsService {
    * @param {string} options.name
    * @param {'blank'|'message'|'visit'|'qualify'} [options.starter]
    * @param {string} [options.copyFrom] - id of the script to copy
+   * @param {string} [options.serviceProfileId] - the CC Profile it is for. Left
+   *   out, every queue and CC Profile can use it
    * @returns {Promise<{id: string}>}
    */
-  async create({ name, starter, copyFrom }) {
+  async create({ name, starter, copyFrom, serviceProfileId }) {
     this.sdk.validateParams({ name }, { name: ID });
     const body = { name };
     if (starter) body.starter = starter;
     if (copyFrom) body.copyFrom = copyFrom;
+    if (serviceProfileId) body.serviceProfileId = serviceProfileId;
     return internalRequest(this.sdk, '/scripts', 'POST', { body });
   }
 
@@ -93,6 +143,28 @@ export class ScriptsService {
     return internalRequest(this.sdk, `/scripts/${scriptId}/publish`, 'POST', {
       body: { base },
     });
+  }
+
+  /**
+   * @param {string} scriptId
+   * @param {string|null} folderId - a workflowFolders id, null for no folder
+   * @returns {Promise<{id: string, folderId: string|null}>}
+   */
+  async move(scriptId, folderId) {
+    this.sdk.validateParams({ scriptId }, { scriptId: ID });
+    return internalRequest(this.sdk, `/scripts/${scriptId}/folder`, 'PUT', {
+      body: { folderId: folderId || null },
+    });
+  }
+
+  /**
+   * Lets every queue and CC Profile use a script made for one. No way back.
+   * @param {string} scriptId
+   * @returns {Promise<Object>} as get()
+   */
+  async share(scriptId) {
+    this.sdk.validateParams({ scriptId }, { scriptId: ID });
+    return internalRequest(this.sdk, `/scripts/${scriptId}/share`, 'POST');
   }
 
   /**
