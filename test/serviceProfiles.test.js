@@ -227,3 +227,19 @@ describe('ServiceProfilesService settings', () => {
     assert.deepEqual(calls[1].params.body, { labelOne: 'Client' });
   });
 });
+
+describe('ServiceProfilesService who can see a profile', () => {
+  test('teams GETs /serviceProfiles/teams', async () => {
+    const { fakeSdk, calls } = buildFakeSdk();
+    await new ServiceProfilesService(fakeSdk).teams();
+    assert.equal(calls[0].endpoint, '/serviceProfiles/teams');
+    assert.equal(calls[0].method, 'GET');
+  });
+
+  test('all staff goes out as null, with the confirmation', async () => {
+    const { fakeSdk, calls } = buildFakeSdk();
+    const body = { version: 1, accessGroupIds: null, confirmLoseAccess: true };
+    await new ServiceProfilesService(fakeSdk).update('sp-1', body);
+    assert.deepEqual(calls[0].params.body, body);
+  });
+});

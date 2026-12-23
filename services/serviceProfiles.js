@@ -54,7 +54,11 @@ export class ServiceProfilesService {
    * @param {string} [options.spokenName]
    * @param {string} [options.companyId]
    * @param {string} [options.defaultQueueId]
-   * @param {string[]} [options.accessGroupIds] - who can see it, null = all staff
+   * @param {string[]|null} [options.accessGroupIds] - the teams that can see
+   *   it. null (the default) = all staff. An empty list is refused with a 400
+   *   `{ code: 'teams_required' }`. Choosing teams, or sharing records, needs
+   *   the permission `admin:serviceprofile:access`, else a 403
+   *   `{ code: 'access_choice_not_allowed' }`.
    * @param {string} [options.shareRecordsWithProfileId] - use that profile's
    *   records instead of its own. The caller must be able to change that
    *   profile. Not together with accessGroupIds. Medical only shares with
@@ -66,6 +70,10 @@ export class ServiceProfilesService {
    *   `{ code: 'medical_confirmation_required', conflicts: [{id,name}] }`:
    *   show those names, then repeat the call with their ids. Never fill it in
    *   without asking.
+   * @param {boolean} [options.confirmLoseAccess] - the caller agreed that they
+   *   will not see this profile themselves. Without it such a change is refused
+   *   with a 409 `{ code: 'lose_access_confirmation_required', message }`: show
+   *   the message, then repeat the call with true.
    * @returns {Promise<Object>} profile + sharesRecordsWith [{id,name}]
    */
   async create(options) {
@@ -88,11 +96,14 @@ export class ServiceProfilesService {
    * @param {string} profileId
    * @param {Object} options
    * @param {number} options.version
-   * @param {string[]|null} [options.accessGroupIds] - when records are shared
-   *   this changes every profile sharing them, listed in `alsoChanged`
+   * @param {string[]|null} [options.accessGroupIds] - teams, or null for all
+   *   staff, as in create(). When records are shared this changes every
+   *   profile sharing them, listed in `alsoChanged`. Every change to who can
+   *   see a profile needs the permission `admin:serviceprofile:access`
    * @param {string|null} [options.shareRecordsWithProfileId] - an id to share
    *   that profile's records, null to go back to its own
    * @param {string[]} [options.confirmSamePracticeProfileIds] - as in create()
+   * @param {boolean} [options.confirmLoseAccess] - as in create()
    * @returns {Promise<Object>} profile + sharesRecordsWith, alsoChanged
    *   [{id,name}]
    */
@@ -110,6 +121,15 @@ export class ServiceProfilesService {
       'PATCH',
       { body: options },
     );
+  }
+
+  /**
+   * The teams that can be chosen for who can see a profile. Needs the
+   * permission `admin:serviceprofile:access`.
+   * @returns {Promise<{items: Array<{id: string, name: string}>}>}
+   */
+  async teams() {
+    return internalRequest(this.sdk, '/serviceProfiles/teams', 'GET');
   }
 
   /** @param {string} profileId @returns {Promise<Object>} profile */
@@ -167,7 +187,8 @@ export class ServiceProfilesService {
    * @param {Object} [options]
    * @param {number} [options.limit]
    * @param {number} [options.offset]
-   * @returns {Promise<{items: Array<Object>}>}
+   * @returns {Promise<{items: Array<Object>}>} each with actorName, the name of
+   *   the person who did it (null for the system or a deleted user)
    */
   async history(profileId, options = {}) {
     this.sdk.validateParams(
