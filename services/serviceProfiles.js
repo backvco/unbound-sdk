@@ -1,9 +1,8 @@
 import { internalRequest } from '../base.js';
 
-// CC Profiles (plans/tas-build-1-contract.md §4). Mounted at
-// /serviceProfiles (checkApiAuth). This slice does not cover the /numbers
-// routes -- those are a different builder's SDK methods on this same
-// class in a later commit.
+// CC Profiles (plans/tas-build-1-contract.md §4/§5). Mounted at
+// /serviceProfiles (checkApiAuth). numbers/availableNumbers/
+// previewNumberAssign/assignNumber/removeNumber are §5's numbers slice.
 export class ServiceProfilesService {
   constructor(sdk) {
     this.sdk = sdk;
@@ -182,6 +181,115 @@ export class ServiceProfilesService {
     return internalRequest(this.sdk, '/serviceProfiles/settings', 'PATCH', {
       body: options,
     });
+  }
+
+  /**
+   * Numbers currently owned by this profile.
+   * @param {string} profileId
+   * @returns {Promise<{items: Array<{id: string, phoneNumber: string, name: string|null, todayRoute: string, serviceProfileId: string}>}>}
+   */
+  async numbers(profileId) {
+    this.sdk.validateParams(
+      { profileId },
+      { profileId: { type: 'string', required: true } },
+    );
+    return internalRequest(
+      this.sdk,
+      `/serviceProfiles/${profileId}/numbers`,
+      'GET',
+    );
+  }
+
+  /**
+   * Numbers no profile owns yet, that this profile could take.
+   * @param {string} profileId
+   * @param {Object} [options]
+   * @param {string} [options.search] - matches the number or its name
+   * @param {number} [options.limit]
+   * @returns {Promise<{items: Array<{id: string, phoneNumber: string, name: string|null, todayRoute: string, serviceProfileId: string|null}>}>}
+   */
+  async availableNumbers(profileId, options = {}) {
+    this.sdk.validateParams(
+      { profileId },
+      { profileId: { type: 'string', required: true } },
+    );
+    return internalRequest(
+      this.sdk,
+      `/serviceProfiles/${profileId}/numbers/available`,
+      'GET',
+      { query: options },
+    );
+  }
+
+  /**
+   * Preview giving a number to this profile -- today/after in plain
+   * words, plus the confirmToken to pass to assignNumber().
+   * @param {string} profileId
+   * @param {string} phoneNumberId
+   * @returns {Promise<{today: string, after: string, confirmToken: string}>}
+   */
+  async previewNumberAssign(profileId, phoneNumberId) {
+    this.sdk.validateParams(
+      { profileId, phoneNumberId },
+      {
+        profileId: { type: 'string', required: true },
+        phoneNumberId: { type: 'string', required: true },
+      },
+    );
+    return internalRequest(
+      this.sdk,
+      `/serviceProfiles/${profileId}/numbers/preview`,
+      'POST',
+      { body: { phoneNumberId } },
+    );
+  }
+
+  /**
+   * Confirm giving a number to this profile, using the confirmToken from
+   * previewNumberAssign(). Refused with a 409/400 if the number or the
+   * profile changed since the preview.
+   * @param {string} profileId
+   * @param {string} phoneNumberId
+   * @param {string} confirmToken
+   * @returns {Promise<Object>} the updated number
+   */
+  async assignNumber(profileId, phoneNumberId, confirmToken) {
+    this.sdk.validateParams(
+      { profileId, phoneNumberId, confirmToken },
+      {
+        profileId: { type: 'string', required: true },
+        phoneNumberId: { type: 'string', required: true },
+        confirmToken: { type: 'string', required: true },
+      },
+    );
+    return internalRequest(
+      this.sdk,
+      `/serviceProfiles/${profileId}/numbers`,
+      'POST',
+      { body: { phoneNumberId, confirmToken } },
+    );
+  }
+
+  /**
+   * Take a number back from this profile; its earlier routing is
+   * restored.
+   * @param {string} profileId
+   * @param {string} phoneNumberId
+   * @returns {Promise<Object>} the updated number
+   */
+  async removeNumber(profileId, phoneNumberId) {
+    this.sdk.validateParams(
+      { profileId, phoneNumberId },
+      {
+        profileId: { type: 'string', required: true },
+        phoneNumberId: { type: 'string', required: true },
+      },
+    );
+    return internalRequest(
+      this.sdk,
+      `/serviceProfiles/${profileId}/numbers/${phoneNumberId}`,
+      'DELETE',
+    );
   }
 }
 

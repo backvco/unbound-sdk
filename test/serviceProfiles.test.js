@@ -103,6 +103,64 @@ describe('ServiceProfilesService.checklist/history', () => {
   });
 });
 
+describe('ServiceProfilesService numbers', () => {
+  test('numbers GETs /serviceProfiles/:id/numbers', async () => {
+    const { fakeSdk, calls } = buildFakeSdk();
+    await new ServiceProfilesService(fakeSdk).numbers('sp-1');
+    assert.equal(calls[0].endpoint, '/serviceProfiles/sp-1/numbers');
+    assert.equal(calls[0].method, 'GET');
+  });
+
+  test('availableNumbers GETs /serviceProfiles/:id/numbers/available with query', async () => {
+    const { fakeSdk, calls } = buildFakeSdk();
+    await new ServiceProfilesService(fakeSdk).availableNumbers('sp-1', {
+      search: '555',
+    });
+    assert.equal(
+      calls[0].endpoint,
+      '/serviceProfiles/sp-1/numbers/available',
+    );
+    assert.equal(calls[0].method, 'GET');
+    assert.deepEqual(calls[0].params.query, { search: '555' });
+  });
+
+  test('previewNumberAssign POSTs /serviceProfiles/:id/numbers/preview with phoneNumberId', async () => {
+    const { fakeSdk, calls } = buildFakeSdk();
+    await new ServiceProfilesService(fakeSdk).previewNumberAssign(
+      'sp-1',
+      'pn-1',
+    );
+    assert.equal(calls[0].endpoint, '/serviceProfiles/sp-1/numbers/preview');
+    assert.equal(calls[0].method, 'POST');
+    assert.deepEqual(calls[0].params.body, { phoneNumberId: 'pn-1' });
+  });
+
+  test('assignNumber POSTs /serviceProfiles/:id/numbers with phoneNumberId + confirmToken', async () => {
+    const { fakeSdk, calls } = buildFakeSdk();
+    await new ServiceProfilesService(fakeSdk).assignNumber(
+      'sp-1',
+      'pn-1',
+      'tok-1',
+    );
+    assert.equal(calls[0].endpoint, '/serviceProfiles/sp-1/numbers');
+    assert.equal(calls[0].method, 'POST');
+    assert.deepEqual(calls[0].params.body, {
+      phoneNumberId: 'pn-1',
+      confirmToken: 'tok-1',
+    });
+  });
+
+  test('removeNumber DELETEs /serviceProfiles/:id/numbers/:phoneNumberId', async () => {
+    const { fakeSdk, calls } = buildFakeSdk();
+    await new ServiceProfilesService(fakeSdk).removeNumber('sp-1', 'pn-1');
+    assert.equal(
+      calls[0].endpoint,
+      '/serviceProfiles/sp-1/numbers/pn-1',
+    );
+    assert.equal(calls[0].method, 'DELETE');
+  });
+});
+
 describe('ServiceProfilesService settings', () => {
   test('getSettings/updateSettings hit /serviceProfiles/settings', async () => {
     const { fakeSdk, calls } = buildFakeSdk();
