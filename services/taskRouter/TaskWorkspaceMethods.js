@@ -169,10 +169,12 @@ export const taskWorkspaceMethods = {
    * @param {string[]} options.statuses - Task statuses to count, e.g. ['parked']
    * @param {boolean} [options.mine] - Scope to the caller's own workerId
    *   (same filter as the mini-card strip's owned-tasks fetch)
-   * @returns {Promise<{counts: Object<string, number>}>}
+   * @param {string} [options.type] - Count one task type only, e.g. 'other'.
+   *   The response repeats it; an API without this filter does not.
+   * @returns {Promise<{counts: Object<string, number>, type?: string}>}
    */
   async counts(options = {}) {
-    const { statuses, mine } = options;
+    const { statuses, mine, type } = options;
 
     this.sdk.validateParams(
       { statuses },
@@ -183,6 +185,7 @@ export const taskWorkspaceMethods = {
       query: {
         statuses: statuses.join(','),
         ...(mine !== undefined ? { mine } : {}),
+        ...(type ? { type } : {}),
       },
     });
   },

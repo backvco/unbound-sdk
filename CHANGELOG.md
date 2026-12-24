@@ -1,3 +1,7 @@
+## 4.13.218
+
+- feat: `sdk.taskRouter.task.counts` accepts `type` and counts one task type only. The response repeats `type`.
+
 ## 4.13.217
 
 - feat: `sdk.serviceProfiles.alertPlan`: `get` and `preview` for the alert plan of a CC Profile. `getSettings` and `updateSettings` carry the account's default as `alertPlan`.
