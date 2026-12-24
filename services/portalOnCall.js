@@ -208,6 +208,16 @@ export class PortalOnCallService {
   }
 
   /**
+   * Send a test to the number or email that is used now. 3 an hour.
+   * @param {Object} options
+   * @param {'text'|'email'} options.way
+   * @returns {Promise<{sent: true}>} 400 `nothing_saved`, `test_not_sent`
+   */
+  async sendReachTest({ way, headers } = {}) {
+    return this._call('POST', '/reach/test', { headers, body: { way } });
+  }
+
+  /**
    * A token for the live channel, for somebody who is in only through a client.
    * @returns {Promise<{token: string, expiresIn: number}>}
    */

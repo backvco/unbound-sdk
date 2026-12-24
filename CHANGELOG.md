@@ -1,6 +1,7 @@
 ## 4.13.232
 
 - feat: a client's manager looks after how its people are reached on call: `sdk.portalClients.people.getReach` and `saveReach`, `reach` in `list`, and `phone` in `invite`.
+- feat: a test message to oneself: `sdk.calendar.sendMyReachTest` and `sdk.portalClients.onCall.sendReachTest`. `lastTextFailed` and `lastEmailFailed` say that the last one did not arrive.
 
 ## 4.13.231
 

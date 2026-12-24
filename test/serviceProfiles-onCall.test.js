@@ -212,11 +212,13 @@ test("calendar :: how I am reached", async () => {
   await service.saveMyReach({ callTo: "mobile" });
   await service.askMyReachCode("+1");
   await service.confirmMyReach({ address: "+1", code: "2" });
+  await service.sendMyReachTest();
   const path = "/calendar/onCall/reach";
   assert.deepEqual(calls, [
     ["GET", path, undefined],
     ["PUT", path, { callTo: "mobile" }],
     ["POST", `${path}/code`, { type: "phone", address: "+1" }],
     ["POST", `${path}/confirm`, { type: "phone", address: "+1", code: "2" }],
+    ["POST", `${path}/test`, { way: "text" }],
   ]);
 });

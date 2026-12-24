@@ -466,7 +466,8 @@ export class ServiceProfilesOnCallService {
    *   phones: OnCallAddress[], emails: OnCallAddress[],
    *   ways: Object<string, {id: string|null, isChosen: boolean}>,
    *   problems: string[]}>} ways: call, callSecond, text and email. problems:
-   *   cannotCall, cannotText, cannotEmail, textToLandline, callHasExtension
+   *   cannotCall, cannotText, cannotEmail, textToLandline, callHasExtension,
+   *   lastTextFailed, lastEmailFailed
    */
   async getPersonReach(profileId, person) {
     return this._personReach(profileId, person, "GET");
@@ -488,7 +489,9 @@ export class ServiceProfilesOnCallService {
   /**
    * Everyone on a role, and whether they can be called, texted and emailed.
    * @returns {Promise<{items: Array<{type: string, id: string, name: string,
-   *   canCall: boolean, canText: boolean, canEmail: boolean}>}>}
+   *   canCall: boolean, canText: boolean, canEmail: boolean,
+   *   hasTextFailed: boolean, hasEmailFailed: boolean}>}>} failed: the last one
+   *   did not arrive
    */
   async listReach(profileId, scheduleId) {
     return this._request(

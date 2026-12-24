@@ -133,6 +133,7 @@ test('how I am reached, in the portal', async () => {
   await onCall.saveReach({ choices: { call: { id: 'x' } }, headers });
   await onCall.askReachCode({ ...wanted, headers });
   await onCall.confirmReach({ ...wanted, code: '2', headers });
+  await onCall.sendReachTest({ way: 'email', headers });
   const path = '/portal-clients/on-call/reach';
   assert.deepEqual(
     calls.map((call) => call.slice(0, 3)),
@@ -141,6 +142,7 @@ test('how I am reached, in the portal', async () => {
       ['PUT', path, { choices: { call: { id: 'x' } } }],
       ['POST', `${path}/code`, wanted],
       ['POST', `${path}/confirm`, { ...wanted, code: '2' }],
+      ['POST', `${path}/test`, { way: 'email' }],
     ],
   );
   assert.ok(calls.every(([, , , sent]) => sent.a === 'b'));

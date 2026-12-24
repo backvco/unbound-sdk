@@ -191,6 +191,16 @@ export class CalendarService {
   }
 
   /**
+   * Send a test text to their own saved mobile. 3 an hour.
+   * @returns {Promise<{sent: true}>} 400 `nothing_saved`, `test_not_sent`
+   */
+  async sendMyReachTest() {
+    return internalRequest(this.sdk, '/calendar/onCall/reach/test', 'POST', {
+      body: { way: 'text' },
+    });
+  }
+
+  /**
    * Who can be asked on a role the caller is on, with turns to swap.
    * @param {string} scheduleId
    * @returns {Promise<{timezone: string, needsApproval: boolean,
