@@ -83,6 +83,18 @@ test('sdk.calendar: own on-call messages', async () => {
   await calendar.openOnCallMessage('d1');
   await calendar.answerOnCallMessage('d1', { answer: 'accept' });
   await sdk.dispatch.update('d1', { text: 'x', key: 'k', answerTo: 'q' });
+  const sentAt = calls.length;
+  // To the office: no on-call role is named. "Send now" for one that waits.
+  await sdk.dispatch.send({ taskId: 't1', urgency: 'routine', key: 'k2' });
+  await sdk.dispatch.sendNow('d1');
+  assert.deepEqual(
+    calls.splice(sentAt).map(([method, path]) => [method, path]),
+    [
+      ['POST', '/dispatch'],
+      ['POST', '/dispatch/d1/send-now'],
+    ],
+  );
+  await assert.rejects(() => sdk.dispatch.sendNow());
   assert.deepEqual(
     calls.map(([method, path]) => [method, path]),
     [

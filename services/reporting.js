@@ -206,7 +206,8 @@ export class ReportingService {
    * contact's. Needs reporting:read and capability.dispatch (403 without).
    * @param {Object} params - { from, to, queueIds }
    * @returns {Promise<Object>} { totals: { onCall, returned }, queues: [{ queueId, queueName, onCall, returned }], agents: [{ userId, userName, returned }] }.
-   *   onCall: { messages, accepted, endedNotAccepted, stillWaiting, waitSec, acceptSecAvg, acceptSecMax }.
+   *   onCall: { messages, toOffice, accepted, endedNotAccepted, stillWaiting, waitSec, acceptSecAvg, acceptSecMax }.
+   *   toOffice: messages to a client's office. They wait for nobody and are in no other number.
    *   returned: { returns, taken, withdrawn, waitingForAgent, agentWaitSecAvg, workSec, wrapUpSec }.
    *   An average with nothing to average is null
    * @example
@@ -227,7 +228,7 @@ export class ReportingService {
   /**
    * The rows behind an on-call number, newest first.
    * @param {Object} params - { kind: 'messages'|'returns', only?, from, to, queueIds?, userId?, cursor?, limit? }.
-   *   only: 'accepted' | 'notAccepted' for messages, 'taken' for returns. userId: returns one agent took
+   *   only: 'accepted' | 'notAccepted' | 'toOffice' for messages, 'taken' for returns. userId: returns one agent took
    * @returns {Promise<Object>} { kind, rows, hasMore, cursor }. messages rows: { id, taskId, queueId, queueName, profileName, urgency, state, sentAt, acceptedAt, acceptedByName, acceptedVia, closedAt, waitSec }.
    *   returns rows: { taskId, returnNo, queueId, queueName, profileName, reason, outcome, neededAt, acceptedAt, endedAt, agentWaitSec, workSec, wrapUpSec, userId, userName }
    * @example

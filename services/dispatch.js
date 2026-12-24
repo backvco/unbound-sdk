@@ -10,8 +10,17 @@ import { internalRequest } from '../base.js';
 //   finishAt, message: { text, fields, answers, fromName }, sentBy, sentAt,
 //   waitingFor, waitingLevel, tried: [{ person, level, method, state,
 //   failReason, at, subject, body }], updates, accepted, stopped, problems,
-//   askedPeople, can: { stop, acceptByPhone, addLine, tryAgain } }`.
-// `state` is active, accepted, completed, stopped or notSent.
+//   askedPeople, can: { stop, acceptByPhone, sendNow, addLine, tryAgain },
+//   goesTo, holdsTask, office }`.
+// `state` is active, accepted, completed, stopped, notSent or handedOver.
+//
+// A Routine message can go to the client's office instead of the person on
+// call (`goesTo: 'office'`). Nobody answers it: it ends as `handedOver` when
+// the mail service accepted its emails, and the task is never kept open for
+// it (`holdsTask: false`). `office` is then `{ emails, hold, sendsAt,
+// inSummary, isDelivered, isUndelivered, notReachedWhy }`: `hold` is
+// officeOpens or dailySummary while it waits for its time (`sendsAt`).
+// `tried` rows of an office address have `address` and no `person`.
 export class DispatchService {
   constructor(sdk) {
     this.sdk = sdk;
@@ -37,8 +46,15 @@ export class DispatchService {
    *   urgency, urgencies, roles, scheduleId, state, target, passedOver,
    *   fallback, planned, problem, canSend, words, fields, open, checkedAt }`.
    *   `problem` is null or nobodyOnCall, plannedOff, officeOpen, notUsedYet,
-   *   clientClosed, nobodyReachable, alreadyOpen, taskClosed. `planned`: no one
-   *   is on call on purpose, `{ until, note }`, else null
+   *   clientClosed, nobodyReachable, alreadyOpen, taskClosed, noSender,
+   *   clientSuspended, noOfficeAddress. `planned`: no one is on call on
+   *   purpose, `{ until, note }`, else null.
+   *   `goesTo` is 'office' when it goes to the client's office: then
+   *   `office: { emails, hold, sendsAt, hasNoHours, hasLink, alreadySent,
+   *   lastSentAt }`, no roles and no target. `officeHasNoAddress`: a Routine
+   *   message is meant for the office, which has no address yet.
+   *   `routineGoesToOffice`: the client has no on-call role, and a Routine
+   *   message still reaches the office
    */
   async preview({ taskId, scheduleId, urgency, text } = {}) {
     this.sdk.validateParams(
@@ -55,7 +71,8 @@ export class DispatchService {
    * message, so a double click sends once.
    * @param {Object} options
    * @param {string} options.taskId
-   * @param {string} options.scheduleId
+   * @param {string} [options.scheduleId] - the on-call role. Not needed for
+   *   a message that goes to the office (`preview().goesTo === 'office'`)
    * @param {'emergency'|'urgent'|'routine'} [options.urgency]
    * @param {string} [options.text]
    * @param {string} options.key - made once per press of Send
@@ -68,14 +85,16 @@ export class DispatchService {
    *   failed, the message is open and nobody was told) and `isRepeat`. Refused
    *   with 409 `{ code: 'dispatch_<why>' }`, `dispatch_alreadyOpen` (with
    *   `conflicts: [{ dispatchId }]`) or `task_closed`, and 503
-   *   `task_not_updated` or `nobody_reachable`. Nothing was sent then
+   *   `task_not_updated`, `nobody_reachable`, `no_sender` or
+   *   `office_not_sent`. Nothing was sent then. A message to the office that
+   *   waits for its time comes back with `held: true`
    */
   async send({ taskId, scheduleId, urgency, text, key, script } = {}) {
     this.sdk.validateParams(
       { taskId, scheduleId, key },
       {
         taskId: { type: 'string', required: true },
-        scheduleId: { type: 'string', required: !script },
+        scheduleId: { type: 'string', required: false },
         key: { type: 'string', required: !script },
       },
     );
@@ -218,6 +237,19 @@ export class DispatchService {
    */
   async retry(id) {
     return internalRequest(this.sdk, `${this._id(id)}/retry`, 'POST', {
+      body: {},
+    });
+  }
+
+  /**
+   * Send a message to the office now that waits for the office to open or for
+   * the daily summary: `can.sendNow`. Also after the task is completed.
+   * @param {string} id
+   * @returns {Promise<Object>} the message, with `changed` (false: it was
+   *   already sent, or is being sent)
+   */
+  async sendNow(id) {
+    return internalRequest(this.sdk, `${this._id(id)}/send-now`, 'POST', {
       body: {},
     });
   }

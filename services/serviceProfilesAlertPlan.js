@@ -18,7 +18,15 @@ export class ServiceProfilesAlertPlanService {
    * @returns {Promise<{saved: Object|null, account: Object|null,
    *   inherited: Object, starting: Object, plans: Object, queue: Object|null,
    *   roles: Array<Object>, checkedAt: string}>} `plans` and each role's
-   *   `happens` have a key per urgency: emergency, urgent and routine
+   *   `happens` have a key per urgency: emergency, urgent and routine.
+   *   Routine messages can go to the client's office: the plan takes
+   *   `officeEmails` (up to 5 addresses, a CC Profile only),
+   *   `routine: { goesTo: 'office'|'onCall', when: 'now'|'officeOpens'|
+   *   'dailySummary', summaryAt: 'HH:mm' }` and the words `officeSubject` and
+   *   `officeBody`. `office` says what that gives now: `{ chosen, goesTo,
+   *   hasNoAddress, emails, maxEmails, suggestedEmails, when, whenChoices,
+   *   startingSummaryAt, hasHours, timezone, hasPortal, isMedical,
+   *   startingWords, noLinkLine }`
    */
   async get(profileId) {
     this.sdk.validateParams(
