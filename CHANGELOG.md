@@ -1,3 +1,8 @@
+## 4.13.220
+
+- feat: customer portal sign-in per client: `sdk.portalAuth` can remember a device, renew it, and list and end own sessions; `sdk.portalClients` lists the clients of the signed-in person.
+- feat: `sdk.serviceProfiles.portalPeople`: who from a client may sign in to the portal.
+
 ## 4.13.219
 
 - feat: `sdk.dispatch`: `preview`, `send`, `list`, `get`, `stop`, `accept`, `update`, `retry` for on-call messages from a task. Needs Dispatch on for the account.
