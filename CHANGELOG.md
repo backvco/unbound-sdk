@@ -273,6 +273,10 @@
 - feat: `sdk.ai.battleCards` — pack/card CRUD (`/ai/battleCards/packs`, `/ai/battleCards/cards`) and queue pack assignment (`GET`/`PUT /ai/battleCards/queues/:queueId`)
 - feat: `sdk.ai.assist.evaluate` / `getLast` — live assist (`POST /ai/assist/evaluate`, `GET /ai/assist/last/:taskId`)
 
+## 4.13.215
+
+- `scripts.convertToAdvanced()`: turns a simple script into a workflow. One way.
+
 ## 4.13.214
 
 - `taskRouter.task.create` sends `direction`. It was dropped before.
