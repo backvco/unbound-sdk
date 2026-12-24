@@ -1,3 +1,7 @@
+## Unreleased
+
+- feat: `sdk.dispatch.notice` and `sdk.dispatch.confirmSameCaller` for the "same caller again" notice on a new contact. `sdk.dispatch.send` accepts `script: { sessionId, stepId }` for a message a script's "Message on-call" step asked for.
+
 ## 4.13.220
 
 - feat: customer portal sign-in per client: `sdk.portalAuth` can remember a device, renew it, and list and end own sessions; `sdk.portalClients` lists the clients of the signed-in person.

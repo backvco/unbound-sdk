@@ -24,17 +24,34 @@ test('sdk.dispatch calls the on-call message routes', async () => {
   await dispatch.accept('d1', { personType: 'contact', personId: 'c1' });
   await dispatch.update('d1', { text: 'More', key: 'u1' });
   await dispatch.retry('d1');
+  await dispatch.send({ taskId: 't1', script: { sessionId: 'ws1', stepId: 'm1' } });
+  await dispatch.notice({ taskId: 't1' });
+  await dispatch.confirmSameCaller({ taskId: 't1' });
   assert.deepEqual(
     calls.map(([path, method, params]) => [method, path, params?.body || params?.query]),
     [
       ['POST', '/dispatch/preview', message],
-      ['POST', '/dispatch', { ...message, key: 'k1' }],
+      ['POST', '/dispatch', { ...message, key: 'k1', script: undefined }],
       ['GET', '/dispatch', { taskId: 't1' }],
       ['GET', '/dispatch/d1', undefined],
       ['POST', '/dispatch/d1/stop', { reason: 'Fixed' }],
       ['POST', '/dispatch/d1/accept', { personType: 'contact', personId: 'c1' }],
       ['POST', '/dispatch/d1/update', { text: 'More', key: 'u1' }],
       ['POST', '/dispatch/d1/retry', {}],
+      [
+        'POST',
+        '/dispatch',
+        {
+          taskId: 't1',
+          scheduleId: undefined,
+          urgency: undefined,
+          text: undefined,
+          key: undefined,
+          script: { sessionId: 'ws1', stepId: 'm1' },
+        },
+      ],
+      ['GET', '/dispatch/notice', { taskId: 't1' }],
+      ['POST', '/dispatch/notice/checked', { taskId: 't1' }],
     ],
   );
 });
@@ -44,4 +61,6 @@ test('sdk.dispatch is on the sdk and checks what it needs', async () => {
   assert.ok(sdk.dispatch instanceof DispatchService);
   await assert.rejects(() => sdk.dispatch.send({ taskId: 't1' }));
   await assert.rejects(() => sdk.dispatch.get());
+  await assert.rejects(() => sdk.dispatch.notice());
+  await assert.rejects(() => sdk.dispatch.confirmSameCaller({}));
 });

@@ -58,23 +58,68 @@ export class DispatchService {
    * @param {'emergency'|'urgent'|'routine'} [options.urgency]
    * @param {string} [options.text]
    * @param {string} options.key - made once per press of Send
+   * @param {Object} [options.script] - `{ sessionId, stepId }` when a script's
+   *   "Message on-call" step asked for it. The on-call role, the answers and
+   *   the key are then the script's own: `scheduleId` and `key` are not
+   *   needed, and one script session sends one message however often it is
+   *   pressed
    * @returns {Promise<Object>} the message, with `reached` (false: every way
    *   failed, the message is open and nobody was told) and `isRepeat`. Refused
    *   with 409 `{ code: 'dispatch_<why>' }`, `dispatch_alreadyOpen` (with
    *   `conflicts: [{ dispatchId }]`) or `task_closed`, and 503
    *   `task_not_updated` or `nobody_reachable`. Nothing was sent then
    */
-  async send({ taskId, scheduleId, urgency, text, key } = {}) {
+  async send({ taskId, scheduleId, urgency, text, key, script } = {}) {
     this.sdk.validateParams(
       { taskId, scheduleId, key },
       {
         taskId: { type: 'string', required: true },
-        scheduleId: { type: 'string', required: true },
-        key: { type: 'string', required: true },
+        scheduleId: { type: 'string', required: !script },
+        key: { type: 'string', required: !script },
       },
     );
     return internalRequest(this.sdk, '/dispatch', 'POST', {
-      body: { taskId, scheduleId, urgency, text, key },
+      body: { taskId, scheduleId, urgency, text, key, script },
+    });
+  }
+
+  /**
+   * "Same caller again": was on-call already messaged for the client and the
+   * caller of this task, from another task? The server decides, and never
+   * returns a number or address.
+   * @param {Object} options
+   * @param {string} options.taskId - the new contact
+   * @returns {Promise<{notice: null|Object}>} `notice`: `{ match: 'person' |
+   *   'address', checked, dispatchId, state: 'waiting' | 'accepted', sentAt,
+   *   acceptedBy, more }`. For a match by number or address alone,
+   *   `dispatchId` and `acceptedBy` are null until someone on the task has
+   *   called `confirmSameCaller`. `more`: how many other open messages match
+   */
+  async notice({ taskId } = {}) {
+    this.sdk.validateParams(
+      { taskId },
+      { taskId: { type: 'string', required: true } },
+    );
+    return internalRequest(this.sdk, '/dispatch/notice', 'GET', {
+      query: { taskId },
+    });
+  }
+
+  /**
+   * "I checked, same caller": the agent asked who is calling. Recorded with
+   * who pressed it. Needs to be on the task.
+   * @param {Object} options
+   * @param {string} options.taskId - the new contact
+   * @returns {Promise<{notice: Object}>} the notice, now with `dispatchId`.
+   *   409 `nothing_to_check` when no message with that number is open
+   */
+  async confirmSameCaller({ taskId } = {}) {
+    this.sdk.validateParams(
+      { taskId },
+      { taskId: { type: 'string', required: true } },
+    );
+    return internalRequest(this.sdk, '/dispatch/notice/checked', 'POST', {
+      body: { taskId },
     });
   }
 
