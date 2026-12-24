@@ -1,3 +1,7 @@
+## 4.13.225
+
+- feat: `sdk.portalClients.onCall.answer` and `sdk.calendar.answerOnCallMessage` pass `outcome`, `note` and `answers`, for the answer `done`.
+
 ## 4.13.224
 
 - feat: `sdk.reporting.onCall` and `sdk.reporting.onCallRows`: on-call messages and returned tasks by queue and agent, and the rows behind each number.
