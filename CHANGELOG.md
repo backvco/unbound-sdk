@@ -273,6 +273,10 @@
 - feat: `sdk.ai.battleCards` — pack/card CRUD (`/ai/battleCards/packs`, `/ai/battleCards/cards`) and queue pack assignment (`GET`/`PUT /ai/battleCards/queues/:queueId`)
 - feat: `sdk.ai.assist.evaluate` / `getLast` — live assist (`POST /ai/assist/evaluate`, `GET /ai/assist/last/:taskId`)
 
+## 4.13.214
+
+- `taskRouter.task.create` sends `direction`. It was dropped before.
+
 ## 4.13.213
 
 - `calendar.hasOnCall()`: whether the caller is on an on-call schedule, or is asked for cover now.
