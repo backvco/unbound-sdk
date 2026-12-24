@@ -47,8 +47,7 @@ export class ParticipantService {
    * @param {string} [options.phoneNumber] - External caller's phone number (kind 'external'; alternative to peopleId/companyId)
    * @param {string} [options.peopleId] - External caller resolved from a person record (kind 'external'; alternative to phoneNumber/companyId)
    * @param {string} [options.companyId] - External caller resolved from a company record (kind 'external'; alternative to phoneNumber/peopleId)
-   * @param {string} [options.channelId] - Which of the person's or company's phone numbers to dial (kind 'external', with peopleId/companyId). Use it instead of phoneNumber for a number the user may not see: the server dials it
-   * @param {string} [options.onCallScheduleId] - The on-call role this person is on now (kind 'external', with peopleId). They see the client's own number as caller ID
+   * @param {string} [options.onCallScheduleId] - The on-call role this person is on now (kind 'external', with peopleId). They see the number the caller dialed when it is one of yours, otherwise the queue's caller ID
    * @param {string} [options.displayName] - Optional display name shown for the external caller (kind 'external')
    * @param {string} [options.note] - Optional note shown to the invitee
    * @param {string} [options.bridgeRole='main'] - Voice bridge role (only 'main' is supported until the media update)
@@ -63,7 +62,7 @@ export class ParticipantService {
    * @example
    * await sdk.taskRouter.participants.add({ taskId: 'task_123', kind: 'external', phoneNumber: '+15551234567', displayName: 'Jane Doe' });
    * @example
-   * await sdk.taskRouter.participants.add({ taskId: 'task_123', kind: 'external', peopleId: 'person_1', channelId: 'channel_1', onCallScheduleId: 'schedule_1' });
+   * await sdk.taskRouter.participants.add({ taskId: 'task_123', kind: 'external', peopleId: 'person_1', phoneNumber: '+15551234567', onCallScheduleId: 'schedule_1' });
    * @example
    * await sdk.taskRouter.participants.add({ taskId: 'task_123', kind: 'user', self: true, role: 'helper' });
    */
@@ -75,7 +74,6 @@ export class ParticipantService {
     phoneNumber,
     peopleId,
     companyId,
-    channelId,
     onCallScheduleId,
     displayName,
     note,
@@ -92,7 +90,6 @@ export class ParticipantService {
         phoneNumber,
         peopleId,
         companyId,
-        channelId,
         onCallScheduleId,
         displayName,
         note,
@@ -108,7 +105,6 @@ export class ParticipantService {
         phoneNumber: { type: 'string', required: false },
         peopleId: { type: 'string', required: false },
         companyId: { type: 'string', required: false },
-        channelId: { type: 'string', required: false },
         onCallScheduleId: { type: 'string', required: false },
         displayName: { type: 'string', required: false },
         note: { type: 'string', required: false },
@@ -124,7 +120,6 @@ export class ParticipantService {
     if (phoneNumber !== undefined) params.body.phoneNumber = phoneNumber;
     if (peopleId !== undefined) params.body.peopleId = peopleId;
     if (companyId !== undefined) params.body.companyId = companyId;
-    if (channelId !== undefined) params.body.channelId = channelId;
     if (onCallScheduleId !== undefined)
       params.body.onCallScheduleId = onCallScheduleId;
     if (displayName !== undefined) params.body.displayName = displayName;

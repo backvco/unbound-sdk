@@ -11,17 +11,16 @@ function service(calls) {
   });
 }
 
-test("a number is named by its id, and the on-call role goes along", async () => {
+test("the on-call role goes along with the number", async () => {
   const calls = [];
   await service(calls).add({
     taskId: "t1",
     kind: "external",
     peopleId: "p1",
-    channelId: "c1",
+    phoneNumber: "+13175550142",
     onCallScheduleId: "s1",
   });
   const sent = JSON.stringify(calls);
-  assert.match(sent, /"channelId":"c1"/);
+  assert.match(sent, /"phoneNumber":"\+13175550142"/);
   assert.match(sent, /"onCallScheduleId":"s1"/);
-  assert.doesNotMatch(sent, /phoneNumber/);
 });

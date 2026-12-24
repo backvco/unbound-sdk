@@ -35,6 +35,30 @@ import { internalRequest } from "../base.js";
  */
 
 /**
+ * @typedef {Object} OnCallRequest - someone is asked to take a turn. Nothing
+ *   changes until its status is active
+ * @property {string} id
+ * @property {string} scheduleId
+ * @property {string} roleName
+ * @property {string} timezone
+ * @property {'first'|'backup'} level
+ * @property {'requested'|'waitingApproval'|'declined'} status - declined: by
+ *   everyone who was asked
+ * @property {string} startAt - it ends by itself when this comes
+ * @property {string} endAt
+ * @property {{startAt: string, endAt: string}|null} swap - the turn the person
+ *   who asks takes in return
+ * @property {{type: string, id: string, name: string}|null} asker - null: a
+ *   time that nobody has
+ * @property {{type: string, id: string, name: string}|null} askedBy - who sent it
+ * @property {string} askedAt
+ * @property {boolean} isEveryone
+ * @property {Array<{type: string, id: string, name: string,
+ *   hasDeclined: boolean}>} people
+ * @property {{type: string, id: string, name: string}|null} acceptedBy
+ */
+
+/**
  * On-call roles of a CC Profile: `sdk.serviceProfiles.onCall`.
  *
  * Reading needs `serviceprofile:profile:read`, changing needs
@@ -73,18 +97,19 @@ export class ServiceProfilesOnCallService {
    * @returns {Promise<{items: Array<Object>, checkedAt: string}>} items:
    *   scheduleId, name, coverage, fallback, canManage, canEdit, now
    *   { state, first, backup, ... }. A contact in first or backup has
-   *   phone { channelId, number }: null without a number, couldNotCheck when
-   *   it could not be read, number 'Hidden number' when the caller may not see
-   *   it. With canManage also version, usedBy, hasOtherClients,
-   *   isLastOpenClient
+   *   phone { number }: null without a number, couldNotCheck when it could not
+   *   be read. With canManage also version, usedBy, hasOtherClients,
+   *   isLastOpenClient. With canEdit also requests: open ones for cover
+   *   (OnCallRequest)
    */
   async list(profileId) {
     return this._request({ profileId }, "", "GET");
   }
 
   /**
-   * One role with its pattern, dated changes and, for an editor, `nextStart`
-   * and `warnings`.
+   * One role with its pattern, dated changes and, for an editor, `nextStart`,
+   * `warnings`, `coverApproval` and the open `requests` for cover
+   * (OnCallRequest).
    * @param {string} profileId
    * @param {string} scheduleId
    * @returns {Promise<Object>}
@@ -134,6 +159,8 @@ export class ServiceProfilesOnCallService {
    * @param {'always'|'officeClosed'} [role.coverage]
    * @param {OnCallFallback} [role.fallback]
    * @param {string} [role.startAt] - ISO time. Default now
+   * @param {boolean} [role.coverApproval] - an editor must approve cover that
+   *   staff agree on. Default false
    * @returns {Promise<{scheduleId: string}>}
    */
   async create(profileId, role) {
@@ -149,7 +176,7 @@ export class ServiceProfilesOnCallService {
    * @param {'always'|'officeClosed'} [draft.coverage]
    * @param {string} [draft.startAt]
    * @returns {Promise<{startsAt: string, segments: Array<Object>,
-   *   changesToCheck: number, warnings: Array<{code: string,
+   *   changesToCheck: number, requestsToEnd: number, warnings: Array<{code: string,
    *   message: string}>}>}
    */
   async preview(profileId, draft) {
@@ -157,12 +184,12 @@ export class ServiceProfilesOnCallService {
   }
 
   /**
-   * Change the name or the pattern. A new pattern starts at the next
+   * Change the name, the approval of cover or the pattern. A new pattern starts at the next
    * changeover unless `startAt` is given, and never changes the past.
    * @param {string} profileId
    * @param {string} scheduleId
    * @param {{version: number, name?: string, rotation?: OnCallRotation,
-   *   startAt?: string}} changes
+   *   startAt?: string, coverApproval?: boolean}} changes
    * @returns {Promise<{scheduleId: string, version: number,
    *   startsAt: string|null}>}
    */
@@ -275,6 +302,54 @@ export class ServiceProfilesOnCallService {
       `/${scheduleId}/shifts/${shiftId}`,
       "DELETE",
       { query: options },
+    );
+  }
+
+  /**
+   * Ask the staff on the role to take a time: for one that nobody has, or for
+   * someone who cannot ask in Unbound. Whoever has it now stays on call until
+   * someone accepts. 409 `oncall_already_asked`.
+   * @param {string} profileId
+   * @param {string} scheduleId
+   * @param {{level?: 'first'|'backup', startAt: string, endAt: string,
+   *   people?: string[]}} request - startAt: still to come. people: user ids.
+   *   Default everyone on the role
+   * @returns {Promise<{requestId: string, asked: string[]}>} asked: names
+   */
+  async askForCover(profileId, scheduleId, request) {
+    return this._request(
+      { profileId, scheduleId },
+      `/${scheduleId}/requests`,
+      "POST",
+      { body: request },
+    );
+  }
+
+  /**
+   * Approve cover that someone accepted. Only now the schedule changes. 409
+   * `oncall_request_over` when it no longer fits.
+   * @param {string} profileId
+   * @param {string} scheduleId
+   * @param {string} requestId
+   * @returns {Promise<{status: string}>}
+   */
+  async approveCover(profileId, scheduleId, requestId) {
+    return this._request(
+      { profileId, scheduleId, requestId },
+      `/${scheduleId}/requests/${requestId}/approve`,
+      "POST",
+    );
+  }
+
+  /**
+   * Stop a request for cover, or say no to one that waits for approval.
+   * @returns {Promise<{status: string}>}
+   */
+  async cancelCover(profileId, scheduleId, requestId) {
+    return this._request(
+      { profileId, scheduleId, requestId },
+      `/${scheduleId}/requests/${requestId}`,
+      "DELETE",
     );
   }
 

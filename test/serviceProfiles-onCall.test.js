@@ -86,6 +86,18 @@ const CASES = [
     `${base}/s1/shifts/x1`,
     { version: 1 },
   ],
+  [
+    (s) => s.askForCover("p1", "s1", { startAt: "a", endAt: "b" }),
+    "POST",
+    `${base}/s1/requests`,
+    { startAt: "a", endAt: "b" },
+  ],
+  [
+    (s) => s.approveCover("p1", "s1", "r1"),
+    "POST",
+    `${base}/s1/requests/r1/approve`,
+  ],
+  [(s) => s.cancelCover("p1", "s1", "r1"), "DELETE", `${base}/s1/requests/r1`],
   [(s) => s.getLink("p1", "s1"), "GET", `${base}/s1/link`],
   [
     (s) => s.createLink("p1", "s1", { replace: true }),
@@ -138,4 +150,24 @@ test("calendar :: own on-call link", async () => {
     ["POST", path, { replace: true }],
     ["DELETE", path, undefined],
   ]);
+});
+
+test("calendar :: My on-call and cover", async () => {
+  const { service, calls } = build(CalendarService);
+  await service.getMyOnCall();
+  await service.listOnCallPeople("s1");
+  await service.askForCover("s1", { startAt: "a", endAt: "b" });
+  await service.acceptCover("r1");
+  await service.declineCover("r1");
+  await service.cancelCover("r1");
+  const path = "/calendar/onCall";
+  assert.deepEqual(calls, [
+    ["GET", path, undefined],
+    ["GET", `${path}/roles/s1/people`, undefined],
+    ["POST", `${path}/roles/s1/requests`, { startAt: "a", endAt: "b" }],
+    ["POST", `${path}/requests/r1/accept`, undefined],
+    ["POST", `${path}/requests/r1/decline`, undefined],
+    ["DELETE", `${path}/requests/r1`, undefined],
+  ]);
+  await assert.rejects(service.acceptCover(), /requestId is required/);
 });

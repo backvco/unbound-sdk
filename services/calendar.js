@@ -118,6 +118,100 @@ export class CalendarService {
     return internalRequest(this.sdk, '/calendar/onCall/link', 'DELETE');
   }
 
+  /**
+   * My on-call: the caller's own turns in the next eight weeks, what they asked
+   * for and what they are asked. No access to a CC Profile is needed.
+   * @returns {Promise<{turns: Array<{scheduleId: string, roleName: string,
+   *   timezone: string, level: 'first'|'backup', startAt: string,
+   *   endAt: string|null, hasStarted: boolean, isOnNow: boolean,
+   *   isChange: boolean, canAsk: boolean,
+   *   clients: Array<{id: string, name: string}>}>,
+   *   requests: import('./serviceProfilesOnCall.js').OnCallRequest[],
+   *   asked: Array<import('./serviceProfilesOnCall.js').OnCallRequest &
+   *   {warnings: string[]}>, checkedAt: string}>} endAt null: no end in sight
+   */
+  async getMyOnCall() {
+    return internalRequest(this.sdk, '/calendar/onCall', 'GET');
+  }
+
+  /**
+   * Who can be asked on a role the caller is on, with turns to swap.
+   * @param {string} scheduleId
+   * @returns {Promise<{timezone: string, needsApproval: boolean,
+   *   people: Array<{id: string, name: string, turns: Array<{level: string,
+   *   startAt: string, endAt: string}>}>}>}
+   */
+  async listOnCallPeople(scheduleId) {
+    this._needId({ scheduleId });
+    return internalRequest(
+      this.sdk,
+      `/calendar/onCall/roles/${scheduleId}/people`,
+      'GET',
+    );
+  }
+
+  /**
+   * Ask for cover of the caller's own turn, or of a part of it. They stay on
+   * call until someone accepts.
+   * @param {string} scheduleId
+   * @param {{level?: 'first'|'backup', startAt: string, endAt: string,
+   *   people?: string[], swap?: {startAt: string, endAt: string}}} request -
+   *   people: user ids. Default everyone on the role. swap: a turn of the one
+   *   person who is asked, which the caller takes in return
+   * @returns {Promise<{requestId: string, asked: string[]}>} asked: names
+   */
+  async askForCover(scheduleId, request) {
+    this._needId({ scheduleId });
+    return internalRequest(
+      this.sdk,
+      `/calendar/onCall/roles/${scheduleId}/requests`,
+      'POST',
+      { body: request },
+    );
+  }
+
+  /**
+   * Take a turn the caller is asked for. The first who accepts gets it: 409
+   * `oncall_request_over` says who did.
+   * @param {string} requestId
+   * @returns {Promise<{status: 'active'|'waitingApproval'}>}
+   */
+  async acceptCover(requestId) {
+    this._needId({ requestId });
+    return internalRequest(
+      this.sdk,
+      `/calendar/onCall/requests/${requestId}/accept`,
+      'POST',
+    );
+  }
+
+  /** @returns {Promise<{status: 'requested'|'declined'}>} */
+  async declineCover(requestId) {
+    this._needId({ requestId });
+    return internalRequest(
+      this.sdk,
+      `/calendar/onCall/requests/${requestId}/decline`,
+      'POST',
+    );
+  }
+
+  /** The caller stops their own request, until someone accepts. */
+  async cancelCover(requestId) {
+    this._needId({ requestId });
+    return internalRequest(
+      this.sdk,
+      `/calendar/onCall/requests/${requestId}`,
+      'DELETE',
+    );
+  }
+
+  _needId(params) {
+    const [name] = Object.keys(params);
+    this.sdk.validateParams(params, {
+      [name]: { type: 'string', required: true },
+    });
+  }
+
   async listEvents({ calendarIds, from, to, expand, q } = {}) {
     const query = {};
     if (calendarIds) {
