@@ -106,7 +106,7 @@ export class ServiceProfilesOnCallService {
    * @returns {Promise<{items: Array<Object>, checkedAt: string}>} items:
    *   scheduleId, name, coverage, fallback, canManage, canEdit, now
    *   { state, first, backup, ... }. A contact in first or backup has
-   *   phone { number }: null without a number, couldNotCheck when it could not
+   *   phone { number, second? }: null without a number, couldNotCheck when it could not
    *   be read. With canManage also version, usedBy, hasOtherClients,
    *   isLastOpenClient. With canEdit also requests: open ones for cover
    *   (OnCallRequest)
