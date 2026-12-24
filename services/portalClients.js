@@ -3,6 +3,7 @@ import {
   PortalClientHoursService,
   PortalClientPeopleService,
 } from './portalClientArea.js';
+import { PortalClientMessagesService } from './portalClientMessages.js';
 import { PortalClientScheduleService } from './portalClientSchedule.js';
 import { PortalOnCallService } from './portalOnCall.js';
 
@@ -19,6 +20,7 @@ export class PortalClientsService {
     this.people = new PortalClientPeopleService(sdk);
     this.hours = new PortalClientHoursService(sdk);
     this.schedule = new PortalClientScheduleService(sdk);
+    this.messages = new PortalClientMessagesService(sdk);
   }
 
   /**
@@ -37,6 +39,7 @@ export class PortalClientsService {
 
   /**
    * One client's Home. `can` says what this person may see and change.
+   * `can.messages.see`: they may read the client's messages (`messages`).
    * @param {string} clientId serviceProfileId
    * @param {object} [options]
    * @param {object} [options.headers] see list()

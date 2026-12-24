@@ -102,3 +102,23 @@ test('on-call schedule of a client: every route, and only the known fields', asy
   assert.ok(calls.every((c) => c.headers['x-forwarded-host'] === 'c.example.com'));
   await assert.rejects(schedule.get('363a'), /scheduleId/);
 });
+
+test('messages of a client: the list in pages and one message', async () => {
+  const { sdk, calls } = sdkWithCalls();
+  const { messages } = sdk.portalClients;
+  const headers = { 'x-forwarded-host': 'c.example.com' };
+  await messages.list('363a', { headers });
+  await messages.list('363a', { cursor: 'abc', limit: 10, headers });
+  await messages.get('363a', '../d1', { headers });
+  assert.deepEqual(
+    calls.map((c) => [c.method, c.endpoint, c.query]),
+    [
+      ['GET', '/portal-clients/363a/messages', undefined],
+      ['GET', '/portal-clients/363a/messages', { cursor: 'abc', limit: 10 }],
+      ['GET', '/portal-clients/363a/messages/..%2Fd1', undefined],
+    ],
+  );
+  assert.ok(calls.every((c) => c.headers['x-forwarded-host'] === 'c.example.com'));
+  await assert.rejects(messages.get('363a'), /id/);
+  await assert.rejects(messages.list(), /clientId/);
+});
