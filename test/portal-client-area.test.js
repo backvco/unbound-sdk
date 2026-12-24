@@ -40,6 +40,26 @@ test('people of a client: paths, methods and only the known fields', async () =>
   await assert.rejects(people.invite('363a', { email: 'n@x.example' }), /role|Name/);
 });
 
+test('people of a client: how one is reached, and a phone in the invite', async () => {
+  const { sdk, calls } = sdkWithCalls();
+  const { people } = sdk.portalClients;
+  const nora = { firstName: 'N', lastName: 'N', email: 'n@x.example', role: 'oncall', phone: '+1' };
+  const choices = { call: { address: '+1' } };
+  await people.invite('363a', nora);
+  await people.getReach('363a', 'm1');
+  await people.saveReach('363a', 'm1', { choices, x: 1 });
+  const path = '/portal-clients/363a/people';
+  assert.deepEqual(
+    calls.map((c) => [c.method, c.endpoint, c.body]),
+    [
+      ['POST', path, nora],
+      ['GET', `${path}/m1/reach`, undefined],
+      ['PUT', `${path}/m1/reach`, { choices }],
+    ],
+  );
+  await assert.rejects(people.getReach('363a'), /memberId/);
+});
+
 test('hours of a client, and the headers of the visitor', async () => {
   const { sdk, calls } = sdkWithCalls();
   const { hours, people } = sdk.portalClients;

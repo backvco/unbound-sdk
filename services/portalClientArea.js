@@ -40,7 +40,8 @@ export class PortalClientPeopleService {
    * @param {object} [options]
    * @param {object} [options.headers] forwarded-host headers
    * @returns {Promise<{items: Array<{id, name, email, role, status, invitedAt,
-   *   lastSeenAt, isYou, isOnCall, needsReview}>, can: object}>}
+   *   lastSeenAt, isYou, isOnCall, needsReview, reach}>, can: object}>} reach:
+   *   { canCall, canText, canEmail } for who can be on call, else null
    */
   async list(clientId, { headers } = {}) {
     return send(this.sdk, {
@@ -58,20 +59,22 @@ export class PortalClientPeopleService {
    * @param {string} person.lastName
    * @param {string} person.email
    * @param {'manager'|'oncall'|'viewer'} person.role
+   * @param {string} [person.phone] - to reach them while on call. Somebody who
+   *   has a number already keeps it
    * @param {object} [options]
    * @param {object} [options.headers] see list()
    * @returns {Promise<{id: string, emailSent: boolean}>}
    */
   async invite(
     clientId,
-    { firstName, lastName, email, role } = {},
+    { firstName, lastName, email, role, phone } = {},
     { headers } = {},
   ) {
     return send(this.sdk, {
       needs: { clientId, firstName, lastName, email, role },
       path: () => at(clientId, 'people'),
       method: 'POST',
-      body: { firstName, lastName, email, role },
+      body: { firstName, lastName, email, role, ...(phone ? { phone } : {}) },
       headers,
     });
   }
@@ -106,6 +109,45 @@ export class PortalClientPeopleService {
       path: () => at(clientId, 'people', memberId),
       method: 'PATCH',
       body: { role },
+      headers,
+    });
+  }
+
+  /**
+   * How one of them is reached while on call. Numbers only of people who
+   * belong to this client alone; of the others only whether it works.
+   * @param {string} clientId
+   * @param {string} memberId id from list()
+   * @param {object} [options]
+   * @param {object} [options.headers] see list()
+   * @returns {Promise<{id: string, name: string|null, isYou: boolean,
+   *   canEdit: boolean, status: object|null, reach: object|null}>} reach: as
+   *   `sdk.portalClients.onCall.reach`
+   */
+  async getReach(clientId, memberId, { headers } = {}) {
+    return send(this.sdk, {
+      needs: { clientId, memberId },
+      path: () => at(clientId, 'people', memberId, 'reach'),
+      method: 'GET',
+      headers,
+    });
+  }
+
+  /**
+   * @param {string} clientId
+   * @param {string} memberId id from list()
+   * @param {object} change
+   * @param {object} change.choices `{ call, callSecond, text }`, each
+   *   `{ id }`, `{ address }` for a new number, or null for the main one
+   * @param {object} [options]
+   * @param {object} [options.headers] see list()
+   */
+  async saveReach(clientId, memberId, { choices } = {}, { headers } = {}) {
+    return send(this.sdk, {
+      needs: { clientId, memberId },
+      path: () => at(clientId, 'people', memberId, 'reach'),
+      method: 'PUT',
+      body: { choices },
       headers,
     });
   }

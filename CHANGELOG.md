@@ -1,3 +1,7 @@
+## 4.13.232
+
+- feat: a client's manager looks after how its people are reached on call: `sdk.portalClients.people.getReach` and `saveReach`, `reach` in `list`, and `phone` in `invite`.
+
 ## 4.13.231
 
 - feat: what agents say and ask, in the customer portal: `sdk.portalClients.script` (`get`, `save`, `ask`) and `sdk.portalClients.greeting` (`get`, `ask`). A client's manager works on the draft and asks the customer to publish it.
