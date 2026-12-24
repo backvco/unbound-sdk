@@ -3,6 +3,7 @@ import {
   PortalClientHoursService,
   PortalClientPeopleService,
 } from './portalClientArea.js';
+import { PortalClientScheduleService } from './portalClientSchedule.js';
 import { PortalOnCallService } from './portalOnCall.js';
 
 // Client portal slice 4 (plans/tas-portal-spec.md section 9): a portal
@@ -17,6 +18,7 @@ export class PortalClientsService {
     this.onCall = new PortalOnCallService(sdk);
     this.people = new PortalClientPeopleService(sdk);
     this.hours = new PortalClientHoursService(sdk);
+    this.schedule = new PortalClientScheduleService(sdk);
   }
 
   /**

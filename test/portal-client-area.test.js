@@ -60,3 +60,45 @@ test('hours of a client, and the headers of the visitor', async () => {
   assert.deepEqual(headers, { 'x-forwarded-host': 'c.example.com' });
   await assert.rejects(hours.save('363a', { version: 'v1', windows: [] }), /closures/);
 });
+
+test('on-call schedule of a client: every route, and only the known fields', async () => {
+  const { sdk, calls } = sdkWithCalls();
+  const { schedule } = sdk.portalClients;
+  const headers = { 'x-forwarded-host': 'c.example.com' };
+  const rotation = { pattern: 'weekly', members: [] };
+  const change = {
+    version: 3,
+    person: { type: 'contact', id: 'p1' },
+    startAt: '2027-01-01T08:00:00Z',
+    endAt: '2027-01-02T08:00:00Z',
+    level: 'first',
+    replace: true,
+  };
+  const options = { headers };
+  await schedule.list('363a', options);
+  await schedule.get('363a', 's/1', options);
+  await schedule.findPeople('363a', 's1', { search: 'an' }, options);
+  await schedule.preview('363a', 's1', { rotation, version: 9 }, options);
+  await schedule.saveTurns('363a', 's1', { version: 3, rotation, name: 'x' }, options);
+  await schedule.addChange('363a', 's1', { ...change, note: 'x' }, options);
+  await schedule.removeChange('363a', 's1', 'c1', { version: 4 }, options);
+  await schedule.approveCover('363a', 's1', 'r1', options);
+  await schedule.stopCover('363a', 's1', 'r1', options);
+  const base = '/portal-clients/363a/on-call';
+  assert.deepEqual(
+    calls.map((c) => [c.method, c.endpoint, c.body ?? c.query]),
+    [
+      ['GET', base, undefined],
+      ['GET', `${base}/s%2F1`, undefined],
+      ['GET', `${base}/s1/people`, { search: 'an' }],
+      ['POST', `${base}/s1/preview`, { rotation, startAt: undefined }],
+      ['PATCH', `${base}/s1`, { version: 3, rotation, startAt: undefined }],
+      ['POST', `${base}/s1/shifts`, change],
+      ['DELETE', `${base}/s1/shifts/c1`, { version: 4 }],
+      ['POST', `${base}/s1/requests/r1/approve`, undefined],
+      ['DELETE', `${base}/s1/requests/r1`, undefined],
+    ],
+  );
+  assert.ok(calls.every((c) => c.headers['x-forwarded-host'] === 'c.example.com'));
+  await assert.rejects(schedule.get('363a'), /scheduleId/);
+});

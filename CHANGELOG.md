@@ -1,3 +1,7 @@
+## 4.13.228
+
+- feat: a client's manager changes the client's on-call schedule in the customer portal: `sdk.portalClients.schedule` (`list`, `get`, `findPeople`, `preview`, `saveTurns`, `addChange`, `removeChange`, `approveCover`, `stopCover`).
+
 ## 4.13.227
 
 - feat: a client's manager works in the customer portal: `sdk.portalClients.people` (`list`, `invite`, `resend`, `changeRole`, `remove`) and `sdk.portalClients.hours` (`get`, `save`).

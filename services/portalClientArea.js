@@ -1,14 +1,15 @@
 import { internalRequest } from '../base.js';
 
 // What a client's people do for their own client in the portal: people and
-// access, office hours. Part of sdk.portalClients, with the visitor's token.
+// access, office hours. The on-call schedule is in portalClientSchedule.js.
+// Part of sdk.portalClients, with the visitor's token.
 // What is allowed is decided by the API on every call.
-const at = (clientId, ...rest) =>
+export const at = (clientId, ...rest) =>
   ['/portal-clients', clientId, ...rest]
     .map((part, i) => (i ? encodeURIComponent(part) : part))
     .join('/');
 
-function send(sdk, { needs = {}, path, method, body, headers = {} }) {
+export function send(sdk, { needs = {}, path, method, body, query, headers = {} }) {
   sdk.validateParams(
     needs,
     Object.fromEntries(
@@ -23,6 +24,7 @@ function send(sdk, { needs = {}, path, method, body, headers = {} }) {
   );
   return internalRequest(sdk, path(), method, {
     ...(body ? { body } : {}),
+    ...(query ? { query } : {}),
     headers: { ...headers },
   });
 }
