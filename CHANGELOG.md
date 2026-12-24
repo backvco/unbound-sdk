@@ -1,6 +1,7 @@
 ## 4.13.228
 
 - feat: a client's manager changes the client's on-call schedule in the customer portal: `sdk.portalClients.schedule` (`list`, `get`, `findPeople`, `preview`, `saveTurns`, `addChange`, `removeChange`, `approveCover`, `stopCover`).
+- feat: "No one on call" for a planned time: `sdk.serviceProfiles.onCall.addShift` and `sdk.portalClients.schedule.addChange` accept `level: 'plannedOff'`, with `person` as who to contact in an emergency. State `plannedOff` wherever on-call is read, `off` in `sdk.calendar.getMyOnCall`, and `planned` in `sdk.dispatch.preview`.
 
 ## 4.13.227
 

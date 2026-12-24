@@ -19,8 +19,11 @@ export class PortalClientScheduleService {
    * @param {object} [options]
    * @param {object} [options.headers] forwarded-host headers
    * @returns {Promise<{items: Array<{id, name, timezone, coverage, fallback, canEdit,
-   *   now: {state, until, first, backup}, waiting: number}>, can: object}>}
-   *   waiting: covers that wait for approval
+   *   now: {state, until, first, backup, planned}, waiting: number}>, can: object}>}
+   *   waiting: covers that wait for approval. state: covered, nobody,
+   *   plannedOff (no one on call, on purpose), officeOpen, notUsedYet,
+   *   clientClosed or unknown. planned: with plannedOff, { emergency: name of
+   *   who is contacted in an emergency or null, note }
    */
   async list(clientId, { headers } = {}) {
     return send(this.sdk, {
@@ -127,14 +130,20 @@ export class PortalClientScheduleService {
    * Somebody else takes calls from a time to a time. 409
    * `oncall_shift_overlap`: there is a change for that time already. Ask, then
    * send `replace: true`.
+   *
+   * With `level: 'plannedOff'` no one is on call then, on purpose. `person` is
+   * who to contact in an emergency, without one a message is taken. `note` is
+   * for whoever answers the calls, and is only kept for this level.
    * @param {string} clientId
    * @param {string} scheduleId
    * @param {object} change
    * @param {number} change.version from get()
-   * @param {{type: 'contact', id: string}} change.person
+   * @param {{type: 'contact', id: string}} [change.person] required, except
+   *   with plannedOff
    * @param {string} change.startAt ISO time
    * @param {string} change.endAt ISO time
-   * @param {'first'|'backup'} [change.level]
+   * @param {'first'|'backup'|'plannedOff'} [change.level]
+   * @param {string} [change.note]
    * @param {boolean} [change.replace]
    * @param {object} [options]
    * @param {object} [options.headers] see list()
@@ -142,14 +151,14 @@ export class PortalClientScheduleService {
   async addChange(
     clientId,
     scheduleId,
-    { version, person, startAt, endAt, level, replace } = {},
+    { version, person, startAt, endAt, level, note, replace } = {},
     { headers } = {},
   ) {
     return send(this.sdk, {
       needs: { clientId, scheduleId, startAt, endAt },
       path: () => at(clientId, 'on-call', scheduleId, 'shifts'),
       method: 'POST',
-      body: { version, person, startAt, endAt, level, replace },
+      body: { version, person, startAt, endAt, level, note, replace },
       headers,
     });
   }

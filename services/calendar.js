@@ -128,7 +128,11 @@ export class CalendarService {
    *   clients: Array<{id: string, name: string}>}>,
    *   requests: import('./serviceProfilesOnCall.js').OnCallRequest[],
    *   asked: Array<import('./serviceProfilesOnCall.js').OnCallRequest &
-   *   {warnings: string[]}>, checkedAt: string}>} endAt null: no end in sight
+   *   {warnings: string[]}>, off: Array<{scheduleId: string,
+   *   roleName: string, timezone: string, level: 'first'|'backup',
+   *   startAt: string, endAt: string|null}>, checkedAt: string}>} endAt null:
+   *   no end in sight. off: their turns during which no one is on call, on
+   *   purpose
    */
   async getMyOnCall() {
     return internalRequest(this.sdk, '/calendar/onCall', 'GET');

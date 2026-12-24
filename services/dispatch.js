@@ -35,9 +35,10 @@ export class DispatchService {
    * @returns {Promise<Object>} `{ offered: false, reason }` when the task has
    *   no client or the client no on-call role. Else `{ offered: true, client,
    *   urgency, urgencies, roles, scheduleId, state, target, passedOver,
-   *   fallback, problem, canSend, words, fields, open, checkedAt }`. `problem`
-   *   is null or nobodyOnCall, officeOpen, notUsedYet, clientClosed,
-   *   nobodyReachable, alreadyOpen, taskClosed
+   *   fallback, planned, problem, canSend, words, fields, open, checkedAt }`.
+   *   `problem` is null or nobodyOnCall, plannedOff, officeOpen, notUsedYet,
+   *   clientClosed, nobodyReachable, alreadyOpen, taskClosed. `planned`: no one
+   *   is on call on purpose, `{ until, note }`, else null
    */
   async preview({ taskId, scheduleId, urgency, text } = {}) {
     this.sdk.validateParams(

@@ -250,11 +250,17 @@ export class ServiceProfilesOnCallService {
   /**
    * Someone else takes calls from a time to a time. 409 `oncall_shift_overlap`
    * when another change covers it, repeat with `replace: true`.
+   *
+   * With `level: 'plannedOff'` no one is on call then, on purpose, for first
+   * and backup. `person` is who to contact in an emergency, without one the
+   * agent takes a message. `note` is for the agent. The 409 names the covers,
+   * trades and requests that end. removeShift() ends it early.
    * @param {string} profileId
    * @param {string} scheduleId
-   * @param {{version: number, person: OnCallPerson, startAt?: string,
-   *   endAt: string, level?: 'first'|'backup', note?: string,
-   *   replace?: boolean}} shift - startAt: default now
+   * @param {{version: number, person?: OnCallPerson, startAt?: string,
+   *   endAt: string, level?: 'first'|'backup'|'plannedOff', note?: string,
+   *   replace?: boolean}} shift - startAt: default now. person: required,
+   *   except with plannedOff
    * @returns {Promise<{scheduleId: string, shiftId: string, version: number}>}
    */
   async addShift(profileId, scheduleId, shift) {

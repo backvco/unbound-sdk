@@ -80,7 +80,7 @@ test('on-call schedule of a client: every route, and only the known fields', asy
   await schedule.findPeople('363a', 's1', { search: 'an' }, options);
   await schedule.preview('363a', 's1', { rotation, version: 9 }, options);
   await schedule.saveTurns('363a', 's1', { version: 3, rotation, name: 'x' }, options);
-  await schedule.addChange('363a', 's1', { ...change, note: 'x' }, options);
+  await schedule.addChange('363a', 's1', { ...change, note: 'x', id: 'y' }, options);
   await schedule.removeChange('363a', 's1', 'c1', { version: 4 }, options);
   await schedule.approveCover('363a', 's1', 'r1', options);
   await schedule.stopCover('363a', 's1', 'r1', options);
@@ -93,7 +93,7 @@ test('on-call schedule of a client: every route, and only the known fields', asy
       ['GET', `${base}/s1/people`, { search: 'an' }],
       ['POST', `${base}/s1/preview`, { rotation, startAt: undefined }],
       ['PATCH', `${base}/s1`, { version: 3, rotation, startAt: undefined }],
-      ['POST', `${base}/s1/shifts`, change],
+      ['POST', `${base}/s1/shifts`, { ...change, note: 'x' }],
       ['DELETE', `${base}/s1/shifts/c1`, { version: 4 }],
       ['POST', `${base}/s1/requests/r1/approve`, undefined],
       ['DELETE', `${base}/s1/requests/r1`, undefined],
