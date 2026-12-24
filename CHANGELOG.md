@@ -1,3 +1,7 @@
+## 4.13.223
+
+- feat: `sdk.dispatch.done`: an agent records Done for the person who accepted an on-call message, told by phone. The message carries the form in `done.form`.
+
 ## 4.13.222
 
 - feat: `sdk.portalClients.onCall`: the On-call area of a customer portal. `openLink`, `askCode`, `enterCode`, `messages`, `message`, `open`, `answer`, `shifts`, `peopleToAsk`, `askForCover`, `acceptCover`, `declineCover`, `cancelCover`, `socketToken`.
