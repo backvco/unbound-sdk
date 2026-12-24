@@ -76,7 +76,9 @@ export class PortalOnCallService {
    * @returns {Promise<Object>} `{ id, rev, state, client, role, urgency,
    *   sentAt, fromName, text, callbackNumber, fields, answers, lines, answer,
    *   onCallUntil, timezone, acceptedAt, readableUntil, can: { accept, decline,
-   *   ask } }`. When it is over, taken or stopped only `{ id, rev, state, at }`
+   *   ask }, asksForDone, done }`. done: the form to fill in once they
+   *   accepted, `{ outcomes, note, noteMax, elements }`, or null. When it is
+   *   over, taken, stopped or done only `{ id, rev, state, at }`
    */
   async message(id, { headers } = {}) {
     return this._call('GET', this._path('messages', id), { headers });
@@ -90,16 +92,26 @@ export class PortalOnCallService {
   /**
    * @param {string} id
    * @param {Object} options
-   * @param {'accept'|'decline'|'question'} options.answer
+   * @param {'accept'|'decline'|'question'|'done'} options.answer
    * @param {string} [options.text] - the question
    * @param {string} [options.key] - the same key again adds nothing
-   * @returns {Promise<Object>} the message. 409 `dispatch_already_accepted`,
-   *   `dispatch_already_completed` or `dispatch_already_stopped`
+   * @param {string} [options.outcome] - outcome, note and answers: of Done
+   * @param {string} [options.note]
+   * @param {Object} [options.answers] - `{ [element name]: value }`, several
+   *   choices as a list
+   * @returns {Promise<Object>} the message. After Done also `isSaved`: false
+   *   when it was done already with something else. 400 with `body.field` when
+   *   a part of Done does not fit. 409 `dispatch_already_accepted`,
+   *   `dispatch_already_completed`, `dispatch_already_stopped` or
+   *   `dispatch_not_yours`
    */
-  async answer(id, { answer, text, key, headers } = {}) {
+  async answer(
+    id,
+    { answer, text, key, outcome, note, answers, headers } = {},
+  ) {
     return this._call('POST', this._path('messages', id, '/answer'), {
       headers,
-      body: { answer, text, key },
+      body: { answer, text, key, outcome, note, answers },
     });
   }
 

@@ -53,7 +53,14 @@ test('sdk.portalClients.onCall calls the routes of the On-call area', async () =
     [
       'POST',
       `${base}/messages/d1/answer`,
-      { answer: 'question', text: 'Why?', key: 'k' },
+      {
+        answer: 'question',
+        text: 'Why?',
+        key: 'k',
+        outcome: undefined,
+        note: undefined,
+        answers: undefined,
+      },
       {},
     ],
     ['GET', `${base}/shifts`, undefined, headers],
@@ -89,4 +96,18 @@ test('sdk.calendar: own on-call messages', async () => {
   );
   assert.equal(calls.at(-1)[2].answerTo, 'q');
   await assert.rejects(() => calendar.getOnCallMessage());
+});
+
+test('Done carries what was filled in, in the portal and in Unbound', async () => {
+  const { sdk, calls } = fake();
+  const filled = { outcome: 'Fixed', note: 'Ok', answers: { q_a: ['a', 'b'] } };
+  await sdk.portalClients.onCall.answer('d1', { answer: 'done', ...filled });
+  await sdk.calendar.answerOnCallMessage('d1', { answer: 'done', ...filled });
+  for (const [, , body] of calls) {
+    assert.deepEqual(JSON.parse(JSON.stringify(body)), {
+      answer: 'done',
+      ...filled,
+    });
+  }
+  assert.equal(calls.length, 2);
 });

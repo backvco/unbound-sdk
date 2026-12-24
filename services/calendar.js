@@ -247,14 +247,20 @@ export class CalendarService {
 
   /**
    * @param {string} id
-   * @param {{answer: 'accept'|'decline'|'question', text?: string,
-   *   key?: string}} answer - text and key: of the question
-   * @returns {Promise<Object>} the message. 409 `dispatch_already_<state>`
-   *   when it is too late
+   * @param {{answer: 'accept'|'decline'|'question'|'done', text?: string,
+   *   key?: string, outcome?: string, note?: string, answers?: Object}} answer
+   *   text and key: of the question. outcome, note and answers: of Done
+   * @returns {Promise<Object>} the message. After Done also `isSaved`: false
+   *   when it was done already with something else. 400 with `body.field` when
+   *   a part of Done does not fit, 409 `dispatch_already_<state>` when it is
+   *   too late
    */
-  async answerOnCallMessage(id, { answer, text, key } = {}) {
+  async answerOnCallMessage(
+    id,
+    { answer, text, key, outcome, note, answers } = {},
+  ) {
     return internalRequest(this.sdk, `${this._messagePath(id)}/answer`, 'POST', {
-      body: { answer, text, key },
+      body: { answer, text, key, outcome, note, answers },
     });
   }
 
