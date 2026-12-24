@@ -902,6 +902,14 @@ export class TaskService {
    *
    * @param {Object} options - Parameters
    * @param {string} options.taskId - The task ID to complete (required)
+   * @param {boolean} [options.confirmOnCallClose] - Close the task although an
+   *   on-call message is open on it: the message ends with it and its people
+   *   are told that it is no longer needed. Without it such a close is
+   *   refused with status 409 and body.code 'on_call_message_open';
+   *   body.conflicts lists the open messages ({ id, urgency, state: 'waiting'
+   *   | 'accepted', person, sentAt, acceptedAt, isWaitingForDone }).
+   *   Finishing a contact that is still worked never needs it: the task then
+   *   goes on waiting for on-call (status 'dispatching').
    * @returns {Promise<Object>} Object containing the task ID and new status
    * @returns {string} result.taskId - The task ID that was completed
    * @returns {string} result.status - The new status ('completed')
@@ -917,13 +925,14 @@ export class TaskService {
    * console.log(result.taskId); // "task456"
    */
   async complete(options = {}) {
-    const { taskId, completedReason } = options;
+    const { taskId, completedReason, confirmOnCallClose } = options;
 
     this.sdk.validateParams(
-      { taskId, completedReason },
+      { taskId, completedReason, confirmOnCallClose },
       {
         taskId: { type: 'string', required: true },
         completedReason: { type: 'string', required: false },
+        confirmOnCallClose: { type: 'boolean', required: false },
       },
     );
 
@@ -935,6 +944,10 @@ export class TaskService {
 
     if (completedReason) {
       params.body.completedReason = completedReason;
+    }
+
+    if (confirmOnCallClose === true) {
+      params.body.confirmOnCallClose = true;
     }
 
     const result = await internalRequest(this.sdk, 
