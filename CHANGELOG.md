@@ -1,3 +1,8 @@
+## 4.13.231
+
+- feat: what agents say and ask, in the customer portal: `sdk.portalClients.script` (`get`, `save`, `ask`) and `sdk.portalClients.greeting` (`get`, `ask`). A client's manager works on the draft and asks the customer to publish it.
+- feat: `sdk.scripts.sendBack` and `sdk.serviceProfiles.portal.sendBackGreeting`: the draft goes back to the client with a reason. `sdk.scripts.get` returns `lastChange`, `review` and `webhookRewords`, `sdk.serviceProfiles.get` returns `greetingDraft` for people who manage CC Profiles.
+
 ## 4.13.230
 
 - feat: how each on-call person is reached: `sdk.serviceProfiles.onCall.getPersonReach`, `savePersonReach` and `listReach`, `sdk.calendar.getMyReach`, `saveMyReach`, `askMyReachCode` and `confirmMyReach`, and `sdk.portalClients.onCall.reach`, `saveReach`, `askReachCode` and `confirmReach`.

@@ -74,10 +74,16 @@ export class ScriptsService {
    *   versions: Array<Object>, problems: Array<{message, questionKey?,
    *   triggerKey?}>,
    *   usedBy, folderId, serviceProfileId, serviceProfileName,
+   *   lastChange?: {by, isClient: boolean, at}|null, review?: {status:
+   *   'asked'|'sentBack', by, isClient, at, reviewNote?, reviewReason?}|null,
+   *   webhookRewords: Array<{before, after}>,
    *   chatNames?: {channels: Object, people: Object}}>} chatNames: names by id
    *   of what triggers post to, without channels the caller cannot see. script
    *   is null
-   *   for one made in the workflow builder
+   *   for one made in the workflow builder. lastChange and review: only of a
+   *   draft, who changed it last and what a client asked or was told.
+   *   webhookRewords: questions reworded since the published version whose
+   *   answers go to another system
    */
   async get(scriptId, { versionId } = {}) {
     this.sdk.validateParams({ scriptId }, { scriptId: ID });
@@ -152,6 +158,26 @@ export class ScriptsService {
     this.sdk.validateParams({ scriptId, base }, { scriptId: ID, base: BASE });
     return internalRequest(this.sdk, `/scripts/${scriptId}/publish`, 'POST', {
       body: { base },
+    });
+  }
+
+  /**
+   * A client's manager asked to publish the draft: back to them, with the
+   * reason, which they read in the portal. The draft stays. Publishing it is
+   * publish(). 409 `nothing_asked` when nobody waits.
+   * @param {string} scriptId
+   * @param {Object} options
+   * @param {{versionId: string, rev: number}} options.base - as in save()
+   * @param {string} options.reviewReason - at most 1000 characters
+   * @returns {Promise<Object>} as get()
+   */
+  async sendBack(scriptId, { base, reviewReason } = {}) {
+    this.sdk.validateParams(
+      { scriptId, base, reviewReason },
+      { scriptId: ID, base: BASE, reviewReason: ID },
+    );
+    return internalRequest(this.sdk, `/scripts/${scriptId}/sendBack`, 'POST', {
+      body: { base, reviewReason },
     });
   }
 

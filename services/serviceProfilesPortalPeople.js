@@ -99,6 +99,32 @@ export class ServiceProfilesPortalPeopleService {
       'DELETE',
     );
   }
+
+  /**
+   * The greeting a client's manager proposed in the portal goes back to them,
+   * with the reason. To use the words, save them with
+   * sdk.serviceProfiles.update() as `settings.greeting`: that answers the
+   * client as well.
+   * @param {string} serviceProfileId
+   * @param {Object} options
+   * @param {string} options.version - `greetingDraft.version` of
+   *   sdk.serviceProfiles.get()
+   * @param {string} options.reviewReason - at most 1000 characters
+   * @returns {Promise<{id: string}>}
+   */
+  async sendBackGreeting(serviceProfileId, { version, reviewReason } = {}) {
+    const text = { type: 'string', required: true };
+    this.sdk.validateParams(
+      { serviceProfileId, version, reviewReason },
+      { serviceProfileId: text, version: text, reviewReason: text },
+    );
+    return internalRequest(
+      this.sdk,
+      `/serviceProfiles/${serviceProfileId}/greeting/sendBack`,
+      'POST',
+      { body: { version, reviewReason } },
+    );
+  }
 }
 
 export default ServiceProfilesPortalPeopleService;

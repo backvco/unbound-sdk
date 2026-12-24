@@ -122,3 +122,48 @@ test('messages of a client: the list in pages and one message', async () => {
   await assert.rejects(messages.get('363a'), /id/);
   await assert.rejects(messages.list(), /clientId/);
 });
+
+test('script and greeting of a client: paths, methods and only the known fields', async () => {
+  const { sdk, calls } = sdkWithCalls();
+  const { script, greeting } = sdk.portalClients;
+  const base = { versionId: 'v1', rev: 2 };
+  const headers = { 'x-forwarded-host': 'p' };
+  await script.get('363a', { headers });
+  await script.save('363a', { base, script: { questions: [] }, other: 1 });
+  await script.ask('363a', { base, reviewNote: 'Soon' });
+  await script.ask('363a', { base });
+  await greeting.get('363a');
+  await greeting.ask('363a', { version: 'm', greeting: 'Hi', other: 1 });
+  assert.deepEqual(
+    calls.map((c) => [c.method, c.endpoint, c.body]),
+    [
+      ['GET', '/portal-clients/363a/script', undefined],
+      ['PUT', '/portal-clients/363a/script', { base, script: { questions: [] } }],
+      ['POST', '/portal-clients/363a/script/ask', { base, reviewNote: 'Soon' }],
+      ['POST', '/portal-clients/363a/script/ask', { base }],
+      ['GET', '/portal-clients/363a/greeting', undefined],
+      ['POST', '/portal-clients/363a/greeting/ask', { version: 'm', greeting: 'Hi' }],
+    ],
+  );
+  assert.equal(calls[0].headers['x-forwarded-host'], 'p');
+  await assert.rejects(script.save('363a', { base }));
+  await assert.rejects(script.ask('363a', {}));
+  await assert.rejects(greeting.ask('363a', { greeting: 'Hi' }));
+});
+
+test('sending a draft back needs the version and a reason', async () => {
+  const { sdk, calls } = sdkWithCalls();
+  const base = { versionId: 'v1', rev: 2 };
+  const reviewReason = 'Too long';
+  await sdk.scripts.sendBack('w1', { base, reviewReason });
+  await sdk.serviceProfiles.portal.sendBackGreeting('363a', { version: 'm', reviewReason });
+  assert.deepEqual(
+    calls.map((c) => [c.method, c.endpoint, c.body]),
+    [
+      ['POST', '/scripts/w1/sendBack', { base, reviewReason }],
+      ['POST', '/serviceProfiles/363a/greeting/sendBack', { version: 'm', reviewReason }],
+    ],
+  );
+  await assert.rejects(sdk.scripts.sendBack('w1', { base }));
+  await assert.rejects(sdk.serviceProfiles.portal.sendBackGreeting('363a', { version: 'm' }));
+});
