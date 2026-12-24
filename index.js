@@ -20,6 +20,7 @@ import { ContentService } from './services/content.js';
 import { VerificationService } from './services/verification.js';
 import { PortalsService } from './services/portals.js';
 import { PortalClientsService } from './services/portalClients.js';
+import { PortalAuthService } from './services/portalAuth.js';
 import { DealRegistrationsService } from './services/dealRegistrations.js';
 import { DiscountApprovalsService } from './services/discountApprovals.js';
 import { SipEndpointsService } from './services/sipEndpoints.js';
@@ -155,6 +156,7 @@ class UnboundSDK extends BaseSDK {
     this.verification = new VerificationService(this);
     this.portals = new PortalsService(this);
     this.portalClients = new PortalClientsService(this);
+    this.portalAuth = new PortalAuthService(this);
     this.dealRegistrations = new DealRegistrationsService(this);
     this.discountApprovals = new DiscountApprovalsService(this);
     this.sipEndpoints = new SipEndpointsService(this);
@@ -375,6 +377,7 @@ export {
 export { VerificationService } from './services/verification.js';
 export { PortalsService } from './services/portals.js';
 export { PortalClientsService } from './services/portalClients.js';
+export { PortalAuthService } from './services/portalAuth.js';
 export { DealRegistrationsService } from './services/dealRegistrations.js';
 export { DiscountApprovalsService } from './services/discountApprovals.js';
 export { SipEndpointsService } from './services/sipEndpoints.js';

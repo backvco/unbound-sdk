@@ -14,22 +14,34 @@ export class PortalClientsService {
   /**
    * Every client (CC Profile) this signed-in person has access to, for
    * the switcher.
+   * @param {object} [options]
+   * @param {object} [options.headers] forwarded-host headers, when a portal
+   *   server calls for the visitor
    * @returns {Promise<{items: Array<{serviceProfileId, name, role, status}>}>}
    */
-  async list() {
-    return internalRequest(this.sdk, '/portal-clients', 'GET');
+  async list({ headers = {} } = {}) {
+    return internalRequest(this.sdk, '/portal-clients', 'GET', {
+      headers: { ...headers },
+    });
   }
 
   /**
    * One client's (almost empty) Home.
    * @param {string} clientId serviceProfileId
+   * @param {object} [options]
+   * @param {object} [options.headers] see list()
    */
-  async home(clientId) {
+  async home(clientId, { headers = {} } = {}) {
     this.sdk.validateParams(
       { clientId },
       { clientId: { type: 'string', required: true } },
     );
-    return internalRequest(this.sdk, `/portal-clients/${clientId}/home`, 'GET');
+    return internalRequest(
+      this.sdk,
+      `/portal-clients/${encodeURIComponent(clientId)}/home`,
+      'GET',
+      { headers: { ...headers } },
+    );
   }
 }
 
