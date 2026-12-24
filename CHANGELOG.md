@@ -273,6 +273,11 @@
 - feat: `sdk.ai.battleCards` — pack/card CRUD (`/ai/battleCards/packs`, `/ai/battleCards/cards`) and queue pack assignment (`GET`/`PUT /ai/battleCards/queues/:queueId`)
 - feat: `sdk.ai.assist.evaluate` / `getLast` — live assist (`POST /ai/assist/evaluate`, `GET /ai/assist/last/:taskId`)
 
+## 4.13.212
+
+- On-call: own turns and asking for cover (`calendar`), and requests for cover on a role (`serviceProfiles.onCall`).
+- Task participants: the unused `channelId` option is removed.
+
 ## 4.13.211
 
 - docs: `sdk.portals.update`/`create` JSDoc documents the new `settings.profile`
