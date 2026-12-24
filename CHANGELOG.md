@@ -273,7 +273,7 @@
 - feat: `sdk.ai.battleCards` — pack/card CRUD (`/ai/battleCards/packs`, `/ai/battleCards/cards`) and queue pack assignment (`GET`/`PUT /ai/battleCards/queues/:queueId`)
 - feat: `sdk.ai.assist.evaluate` / `getLast` — live assist (`POST /ai/assist/evaluate`, `GET /ai/assist/last/:taskId`)
 
-## Unreleased
+## 4.13.211
 
 - docs: `sdk.portals.update`/`create` JSDoc documents the new `settings.profile`
   shape (P11.2 — visitor profile field allowlist + company-edit permission)
