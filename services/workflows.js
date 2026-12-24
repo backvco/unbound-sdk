@@ -459,7 +459,14 @@ export class WorkflowSessionsService {
     });
   }
 
-  async update(sessionId, updateData) {
+  /**
+   * @param {string} sessionId
+   * @param {Object} [updateData]
+   * @param {Object} [options]
+   * @param {boolean} [options.httpOnly=false] - send it over HTTP, for a step
+   *   that can take longer than the live connection waits (30 seconds)
+   */
+  async update(sessionId, updateData, { httpOnly = false } = {}) {
     this.sdk.validateParams(
       { sessionId, updateData },
       {
@@ -470,6 +477,7 @@ export class WorkflowSessionsService {
 
     const params = {
       body: updateData,
+      ...(httpOnly ? { httpOnly: true } : {}),
     };
 
     const result = await internalRequest(this.sdk, 

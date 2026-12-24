@@ -73,7 +73,10 @@ export class ScriptsService {
    *   closingFor?, triggers?, addToDescription}|null, version: {id, rev, isPublished, isCurrent}|null,
    *   versions: Array<Object>, problems: Array<{message, questionKey?,
    *   triggerKey?}>,
-   *   usedBy, folderId, serviceProfileId, serviceProfileName}>} script is null
+   *   usedBy, folderId, serviceProfileId, serviceProfileName,
+   *   chatNames?: {channels: Object, people: Object}}>} chatNames: names by id
+   *   of what triggers post to, without channels the caller cannot see. script
+   *   is null
    *   for one made in the workflow builder
    */
   async get(scriptId, { versionId } = {}) {
@@ -89,8 +92,11 @@ export class ScriptsService {
    * @returns {Promise<{groups: Array<{object: string, fields: Array<{path,
    *   label, fits: string[], maxLength?, options?, isCustom?}>}>,
    *   sources: Array<{object: string, fields: Array<{path, label,
-   *   starts: string[]}>}>, canText: boolean}>} canText: some queue has a
-   *   number to text from
+   *   starts: string[]}>}>, canText: boolean, workflows: Array<{slug, name,
+   *   versions: Array<{id, name, isCurrent: boolean, inputs?, outputs}>}>}>}
+   *   canText: some queue has a number to text from. workflows: the published
+   *   workflows of type Tool a trigger can use. `inputs` only for people who
+   *   manage workflows, as only they can add one
    */
   async fields() {
     return internalRequest(this.sdk, '/scripts/fields', 'GET');
@@ -103,9 +109,9 @@ export class ScriptsService {
    * @param {string} [options.copyFrom] - id of the script to copy
    * @param {string} [options.serviceProfileId] - the CC Profile it is for. Left
    *   out, every queue and CC Profile can use it
-   * @returns {Promise<{id: string, leftOut?: 'webhook'}>} leftOut: the copied
-   *   script calls another system, which only people who manage workflows may
-   *   set up, so the copy does not
+   * @returns {Promise<{id: string, leftOut?: 'triggers'}>} leftOut: the copied
+   *   script has triggers this person may not make (another system, a
+   *   workflow, a private channel they are not in), so the copy has not
    */
   async create({ name, starter, copyFrom, serviceProfileId }) {
     this.sdk.validateParams({ name }, { name: ID });
