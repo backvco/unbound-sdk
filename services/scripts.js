@@ -152,32 +152,43 @@ export class ScriptsService {
    * Publish the draft: new calls get it, calls under way keep theirs.
    * @param {string} scriptId
    * @param {{versionId: string, rev: number}} base - as in save()
+   * @param {Object} [answer] - only when a client asked for it (`review` of
+   *   get() is 'asked')
+   * @param {string} [answer.reviewNote] - goes along in the email to the
+   *   client's people, at most 1000 characters
+   * @param {string[]} [answer.tell] - ids of `peopleToTell` of get(). Left
+   *   out: who asked. []: nobody
    * @returns {Promise<Object>} as get()
    */
-  async publish(scriptId, base) {
+  async publish(scriptId, base, { reviewNote, tell } = {}) {
     this.sdk.validateParams({ scriptId, base }, { scriptId: ID, base: BASE });
     return internalRequest(this.sdk, `/scripts/${scriptId}/publish`, 'POST', {
-      body: { base },
+      body: {
+        base,
+        ...(reviewNote ? { reviewNote } : {}),
+        ...(tell ? { tell } : {}),
+      },
     });
   }
 
   /**
    * A client's manager asked to publish the draft: back to them, with the
-   * reason, which they read in the portal. The draft stays. Publishing it is
+   * reason, which they read in an email and in the portal. The draft stays. Publishing it is
    * publish(). 409 `nothing_asked` when nobody waits.
    * @param {string} scriptId
    * @param {Object} options
    * @param {{versionId: string, rev: number}} options.base - as in save()
    * @param {string} options.reviewReason - at most 1000 characters
+   * @param {string[]} [options.tell] - as in publish()
    * @returns {Promise<Object>} as get()
    */
-  async sendBack(scriptId, { base, reviewReason } = {}) {
+  async sendBack(scriptId, { base, reviewReason, tell } = {}) {
     this.sdk.validateParams(
       { scriptId, base, reviewReason },
       { scriptId: ID, base: BASE, reviewReason: ID },
     );
     return internalRequest(this.sdk, `/scripts/${scriptId}/sendBack`, 'POST', {
-      body: { base, reviewReason },
+      body: { base, reviewReason, ...(tell ? { tell } : {}) },
     });
   }
 

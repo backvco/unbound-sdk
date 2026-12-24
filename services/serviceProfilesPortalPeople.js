@@ -102,17 +102,22 @@ export class ServiceProfilesPortalPeopleService {
 
   /**
    * The greeting a client's manager proposed in the portal goes back to them,
-   * with the reason. To use the words, save them with
-   * sdk.serviceProfiles.update() as `settings.greeting`: that answers the
-   * client as well.
+   * with the reason, which they get by email. To use the words, see
+   * publishGreeting(). Saving other words with sdk.serviceProfiles.update() as
+   * `settings.greeting` answers the client as well.
    * @param {string} serviceProfileId
    * @param {Object} options
    * @param {string} options.version - `greetingDraft.version` of
    *   sdk.serviceProfiles.get()
    * @param {string} options.reviewReason - at most 1000 characters
+   * @param {string[]} [options.tell] - ids of `greetingDraft.peopleToTell`.
+   *   Left out: who asked. []: nobody
    * @returns {Promise<{id: string}>}
    */
-  async sendBackGreeting(serviceProfileId, { version, reviewReason } = {}) {
+  async sendBackGreeting(
+    serviceProfileId,
+    { version, reviewReason, tell } = {},
+  ) {
     const text = { type: 'string', required: true };
     this.sdk.validateParams(
       { serviceProfileId, version, reviewReason },
@@ -122,7 +127,39 @@ export class ServiceProfilesPortalPeopleService {
       this.sdk,
       `/serviceProfiles/${serviceProfileId}/greeting/sendBack`,
       'POST',
-      { body: { version, reviewReason } },
+      { body: { version, reviewReason, ...(tell ? { tell } : {}) } },
+    );
+  }
+
+  /**
+   * Agents say the words a client's manager proposed from now on.
+   * @param {string} serviceProfileId
+   * @param {Object} options
+   * @param {string} options.version - as in sendBackGreeting()
+   * @param {string} [options.reviewNote] - goes along in the email
+   * @param {string[]} [options.tell] - as in sendBackGreeting()
+   * @returns {Promise<{id: string}>}
+   */
+  async publishGreeting(
+    serviceProfileId,
+    { version, reviewNote, tell } = {},
+  ) {
+    const text = { type: 'string', required: true };
+    this.sdk.validateParams(
+      { serviceProfileId, version },
+      { serviceProfileId: text, version: text },
+    );
+    return internalRequest(
+      this.sdk,
+      `/serviceProfiles/${serviceProfileId}/greeting/publish`,
+      'POST',
+      {
+        body: {
+          version,
+          ...(reviewNote ? { reviewNote } : {}),
+          ...(tell ? { tell } : {}),
+        },
+      },
     );
   }
 }

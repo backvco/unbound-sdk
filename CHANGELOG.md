@@ -1,3 +1,9 @@
+## 4.13.235
+
+- feat: a client's manager publishes its own changes: `sdk.portalClients.script.publish` and `sdk.portalClients.greeting.publish`. `script.get` returns `isStaffChanging` and `rewords`.
+- feat: staff choose who is told when they answer a client: `tell` and `reviewNote` in `sdk.scripts.publish`, `tell` in `sdk.scripts.sendBack` and `sdk.serviceProfiles.portal.sendBackGreeting`, new `sdk.serviceProfiles.portal.publishGreeting`. `sdk.scripts.get` and `greetingDraft` return `peopleToTell`.
+- change: `can.change` of a script or greeting is `'atOnce'`, no longer `'draft'`.
+
 ## 4.13.234
 
 - feat: `sdk.portalClients.onCall.agreeToTexts`, for a number that somebody else entered. `sdk.portalClients.onCall.reach` returns `texts` (`hasAgreed`, `wasStopped`, `startNumber`).

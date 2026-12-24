@@ -190,3 +190,32 @@ test('sending a draft back needs the version and a reason', async () => {
   await assert.rejects(sdk.scripts.sendBack('w1', { base }));
   await assert.rejects(sdk.serviceProfiles.portal.sendBackGreeting('363a', { version: 'm' }));
 });
+
+test('publishing: by the client, and by staff with who is told', async () => {
+  const { sdk, calls } = sdkWithCalls();
+  const { script, greeting } = sdk.portalClients;
+  const { portal } = sdk.serviceProfiles;
+  const base = { versionId: 'v1', rev: 2 };
+  await script.publish('363a', { base, reviewNote: 'Soon', other: 1 });
+  await greeting.publish('363a', { version: 'm', greeting: 'Hi' });
+  await sdk.scripts.publish('w1', base);
+  await sdk.scripts.publish('w1', base, { reviewNote: 'Ok', tell: [] });
+  await sdk.scripts.sendBack('w1', { base, reviewReason: 'No', tell: ['m1'] });
+  await portal.publishGreeting('363a', { version: 'm', tell: ['m1'] });
+  await portal.sendBackGreeting('363a', { version: 'm', reviewReason: 'No', tell: [] });
+  assert.deepEqual(
+    calls.map((c) => [c.method, c.endpoint, c.body]),
+    [
+      ['POST', '/portal-clients/363a/script/publish', { base, reviewNote: 'Soon' }],
+      ['POST', '/portal-clients/363a/greeting/publish', { version: 'm', greeting: 'Hi' }],
+      ['POST', '/scripts/w1/publish', { base }],
+      ['POST', '/scripts/w1/publish', { base, reviewNote: 'Ok', tell: [] }],
+      ['POST', '/scripts/w1/sendBack', { base, reviewReason: 'No', tell: ['m1'] }],
+      ['POST', '/serviceProfiles/363a/greeting/publish', { version: 'm', tell: ['m1'] }],
+      ['POST', '/serviceProfiles/363a/greeting/sendBack', { version: 'm', reviewReason: 'No', tell: [] }],
+    ],
+  );
+  await assert.rejects(script.publish('363a', {}));
+  await assert.rejects(greeting.publish('363a', { version: 'm' }));
+  await assert.rejects(portal.publishGreeting('363a', {}));
+});

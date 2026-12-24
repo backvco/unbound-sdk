@@ -2,8 +2,8 @@ import { at, send } from './portalClientArea.js';
 
 // What agents say and ask for a client, in the portal: its script and its
 // greeting. A client's manager works on the same draft as the customer's
-// staff and asks them to publish it. Part of sdk.portalClients, with the
-// visitor's token. `can.change` is 'draft' for who may change it, else null
+// staff, and publishes it or asks them to. Part of sdk.portalClients, with the
+// visitor's token. `can.change` is 'atOnce' for who may change it, else null
 // with the reason in `can.why`: 'role', 'suspended', 'setting', and for a
 // script 'shared' (other clients or queues use it too), 'builder' (made in the
 // workflow builder) or 'none' (there is no script).
@@ -23,9 +23,12 @@ export class PortalClientScriptService {
    *   label, isUsed}>, mayAddChoices?}>}|null, isInBuilder: boolean, can,
    *   greeting: string, isDraft?, base?: {versionId, rev}, newTypes?: string[],
    *   lastChange?: {by, isClient, at}|null, review?: {status:
-   *   'asked'|'sentBack', by, isClient, at, reviewNote?, reviewReason?}|null}>}
+   *   'asked'|'sentBack', by, isClient, at, reviewNote?, reviewReason?}|null,
+   *   isStaffChanging?: boolean, rewords?: Array<{before, after}>}>}
    *   isUsed: something else goes by it, so it cannot be removed. What does is
-   *   not said
+   *   not said. by is '' for the customer's staff. isStaffChanging: the draft
+   *   holds changes of theirs that are not shown, so only they can publish it.
+   *   rewords: questions whose answers go to another system under these words
    */
   async get(clientId, { headers } = {}) {
     return send(this.sdk, {
@@ -91,6 +94,33 @@ export class PortalClientScriptService {
       headers,
     });
   }
+
+  /**
+   * Publishes the draft: callers get it from now on. The customer's staff get
+   * a message. 409 script_changed when somebody saved since, 409
+   * staff_changing when get() says isStaffChanging, 400 staff_needed when only
+   * the customer can put right what stops it.
+   * @param {string} clientId
+   * @param {object} publish
+   * @param {{versionId: string, rev: number}} publish.base from get()
+   * @param {string} [publish.reviewNote] at most 1000 characters
+   * @param {object} [options]
+   * @param {object} [options.headers] see get()
+   * @returns {Promise<object>} as get()
+   */
+  async publish(clientId, { base, reviewNote } = {}, { headers } = {}) {
+    this.sdk.validateParams(
+      { base },
+      { base: { type: 'object', required: true } },
+    );
+    return send(this.sdk, {
+      needs: { clientId },
+      path: () => at(clientId, 'script', 'publish'),
+      method: 'POST',
+      body: { base, ...(reviewNote ? { reviewNote } : {}) },
+      headers,
+    });
+  }
 }
 
 export class PortalClientGreetingService {
@@ -136,6 +166,29 @@ export class PortalClientGreetingService {
     return send(this.sdk, {
       needs: { clientId, version, greeting },
       path: () => at(clientId, 'greeting', 'ask'),
+      method: 'POST',
+      body: { version, greeting, ...(reviewNote ? { reviewNote } : {}) },
+      headers,
+    });
+  }
+
+  /**
+   * Agents say these words from now on. The customer's staff get a message.
+   * 409 version_conflict when the greeting changed since.
+   * @param {string} clientId
+   * @param {object} publish see ask()
+   * @param {object} [options]
+   * @param {object} [options.headers] see get()
+   * @returns {Promise<object>} as get()
+   */
+  async publish(
+    clientId,
+    { version, greeting, reviewNote } = {},
+    { headers } = {},
+  ) {
+    return send(this.sdk, {
+      needs: { clientId, version, greeting },
+      path: () => at(clientId, 'greeting', 'publish'),
       method: 'POST',
       body: { version, greeting, ...(reviewNote ? { reviewNote } : {}) },
       headers,
