@@ -26,6 +26,7 @@ export class TaskService {
    * @param {string} [options.relatedId] - Related object ID for metadata tracking (automatically set if createEngagement is true)
    * @param {string} [options.parentTaskId] - Parent task id (wrapUp follow-up / requeue)
    * @param {string} [options.preferredWorkerId] - Preferred worker id persisted on create INSERT
+   * @param {string} [options.direction] - Who started the contact: 'inbound' (the customer), 'outbound' (us) or 'internal' (between colleagues). A call with a `cdrId` takes it from the call when omitted.
    * @param {string} [options.source] - Engagement `source` when `createEngagement` is true (e.g. `'portal'`)
    * @param {Object} [options.metadata] - Arbitrary metadata to attach to the task at creation (e.g. `{ textConversationId }`). Passed through as-is; whether it is persisted depends on the receiving endpoint honoring `metadata` in the request body.
    * @returns {Promise<Object>} Object containing the created task information
@@ -93,6 +94,7 @@ export class TaskService {
       isRoutable,
       metadata,
       source,
+      direction,
     } = options;
 
     this.sdk.validateParams(
@@ -117,6 +119,7 @@ export class TaskService {
         isRoutable,
         metadata,
         source,
+        direction,
       },
       {
         type: { type: 'string', required: true },
@@ -139,6 +142,7 @@ export class TaskService {
         isRoutable: { type: 'boolean', required: false },
         metadata: { type: 'object', required: false },
         source: { type: 'string', required: false },
+        direction: { type: 'string', required: false },
       },
     );
 
@@ -219,6 +223,10 @@ export class TaskService {
 
     if (source !== undefined) {
       params.body.source = source;
+    }
+
+    if (direction !== undefined) {
+      params.body.direction = direction;
     }
 
     const result = await internalRequest(this.sdk, '/taskRouter/tasks', 'POST', params);
