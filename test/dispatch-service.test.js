@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DispatchService } from '../services/dispatch.js';
+import UnboundSDK from '../index.js';
+
+function fake() {
+  const calls = [];
+  const sdk = { validateParams() {} };
+  sdk[Symbol.for('unbound.sdk.request')] = async (...args) => {
+    calls.push(args.slice(0, 3));
+    return {};
+  };
+  return { dispatch: new DispatchService(sdk), calls };
+}
+
+test('sdk.dispatch calls the on-call message routes', async () => {
+  const { dispatch, calls } = fake();
+  const message = { taskId: 't1', scheduleId: 's1', urgency: 'urgent', text: 'Hi' };
+  await dispatch.preview(message);
+  await dispatch.send({ ...message, key: 'k1' });
+  await dispatch.list({ taskId: 't1' });
+  await dispatch.get('d1');
+  await dispatch.stop('d1', { reason: 'Fixed' });
+  await dispatch.accept('d1', { personType: 'contact', personId: 'c1' });
+  await dispatch.update('d1', { text: 'More', key: 'u1' });
+  await dispatch.retry('d1');
+  assert.deepEqual(
+    calls.map(([path, method, params]) => [method, path, params?.body || params?.query]),
+    [
+      ['POST', '/dispatch/preview', message],
+      ['POST', '/dispatch', { ...message, key: 'k1' }],
+      ['GET', '/dispatch', { taskId: 't1' }],
+      ['GET', '/dispatch/d1', undefined],
+      ['POST', '/dispatch/d1/stop', { reason: 'Fixed' }],
+      ['POST', '/dispatch/d1/accept', { personType: 'contact', personId: 'c1' }],
+      ['POST', '/dispatch/d1/update', { text: 'More', key: 'u1' }],
+      ['POST', '/dispatch/d1/retry', {}],
+    ],
+  );
+});
+
+test('sdk.dispatch is on the sdk and checks what it needs', async () => {
+  const sdk = new UnboundSDK({ namespace: 'x' });
+  assert.ok(sdk.dispatch instanceof DispatchService);
+  await assert.rejects(() => sdk.dispatch.send({ taskId: 't1' }));
+  await assert.rejects(() => sdk.dispatch.get());
+});

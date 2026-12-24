@@ -41,6 +41,7 @@ import { EnrollService } from './services/enroll.js';
 import { PhoneNumbersService } from './services/phoneNumbers.js';
 import { RecordTypesService } from './services/recordTypes.js';
 import { ScriptsService } from './services/scripts.js';
+import { DispatchService } from './services/dispatch.js';
 import { ServiceProfilesService } from './services/serviceProfiles.js';
 import { GenerateIdService } from './services/generateId.js';
 import { EngagementMetricsService } from './services/engagementMetrics.js';
@@ -174,6 +175,7 @@ class UnboundSDK extends BaseSDK {
     this.phoneNumbers = new PhoneNumbersService(this);
     this.recordTypes = new RecordTypesService(this);
     this.scripts = new ScriptsService(this);
+    this.dispatch = new DispatchService(this);
     this.serviceProfiles = new ServiceProfilesService(this);
     this.generateId = new GenerateIdService(this);
     this.engagementMetrics = new EngagementMetricsService(this);
@@ -405,6 +407,7 @@ export {
   UserRecordTypeDefaultsService,
 } from './services/recordTypes.js';
 export { ScriptsService } from './services/scripts.js';
+export { DispatchService } from './services/dispatch.js';
 export { ServiceProfilesService } from './services/serviceProfiles.js';
 export { GenerateIdService } from './services/generateId.js';
 export { EngagementMetricsService } from './services/engagementMetrics.js';

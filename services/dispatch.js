@@ -1,0 +1,155 @@
+import { internalRequest } from '../base.js';
+
+// On-call messages: a message from a task to whoever is on call for the client
+// (CC Profile) of that task. Every method needs the account to have Dispatch
+// on; without it the API answers 403 `capability_disabled`. Reading needs the
+// permission `dispatch:page:read`, everything else `dispatch:page:use`.
+//
+// A message is returned as the card shows it:
+// `{ id, rev, taskId, client: { id, name }, role, urgency, state, isOpen,
+//   finishAt, message: { text, fields, answers, fromName }, sentBy, sentAt,
+//   waitingFor, waitingLevel, tried: [{ person, level, method, state,
+//   failReason, at, subject, body }], updates, accepted, stopped, problems,
+//   askedPeople, can: { stop, acceptByPhone, addLine, tryAgain } }`.
+// `state` is active, accepted, completed, stopped or notSent.
+export class DispatchService {
+  constructor(sdk) {
+    this.sdk = sdk;
+  }
+
+  _id(id) {
+    this.sdk.validateParams({ id }, { id: { type: 'string', required: true } });
+    return `/dispatch/${id}`;
+  }
+
+  /**
+   * Who would be messaged, how, in which words, and what stands in the way.
+   * Sends and saves nothing.
+   * @param {Object} options
+   * @param {string} options.taskId
+   * @param {string} [options.scheduleId] - the on-call role. Without one, the
+   *   first of the client
+   * @param {'emergency'|'urgent'|'routine'} [options.urgency] - without one,
+   *   the urgency of the task, or urgent
+   * @param {string} [options.text]
+   * @returns {Promise<Object>} `{ offered: false, reason }` when the task has
+   *   no client or the client no on-call role. Else `{ offered: true, client,
+   *   urgency, urgencies, roles, scheduleId, state, target, passedOver,
+   *   fallback, problem, canSend, words, fields, open, checkedAt }`. `problem`
+   *   is null or nobodyOnCall, officeOpen, notUsedYet, clientClosed,
+   *   nobodyReachable, alreadyOpen, taskClosed
+   */
+  async preview({ taskId, scheduleId, urgency, text } = {}) {
+    this.sdk.validateParams(
+      { taskId },
+      { taskId: { type: 'string', required: true } },
+    );
+    return internalRequest(this.sdk, '/dispatch/preview', 'POST', {
+      body: { taskId, scheduleId, urgency, text },
+    });
+  }
+
+  /**
+   * Message the person on call. The same `key` on the same task is the same
+   * message, so a double click sends once.
+   * @param {Object} options
+   * @param {string} options.taskId
+   * @param {string} options.scheduleId
+   * @param {'emergency'|'urgent'|'routine'} [options.urgency]
+   * @param {string} [options.text]
+   * @param {string} options.key - made once per press of Send
+   * @returns {Promise<Object>} the message, with `reached` (false: every way
+   *   failed, the message is open and nobody was told) and `isRepeat`. Refused
+   *   with 409 `{ code: 'dispatch_<why>' }`, `dispatch_alreadyOpen` (with
+   *   `conflicts: [{ dispatchId }]`) or `task_closed`, and 503
+   *   `task_not_updated` or `nobody_reachable`. Nothing was sent then
+   */
+  async send({ taskId, scheduleId, urgency, text, key } = {}) {
+    this.sdk.validateParams(
+      { taskId, scheduleId, key },
+      {
+        taskId: { type: 'string', required: true },
+        scheduleId: { type: 'string', required: true },
+        key: { type: 'string', required: true },
+      },
+    );
+    return internalRequest(this.sdk, '/dispatch', 'POST', {
+      body: { taskId, scheduleId, urgency, text, key },
+    });
+  }
+
+  /**
+   * The messages of one task, the newest first.
+   * @param {Object} options
+   * @param {string} options.taskId
+   * @returns {Promise<{items: Array<Object>}>}
+   */
+  async list({ taskId } = {}) {
+    this.sdk.validateParams(
+      { taskId },
+      { taskId: { type: 'string', required: true } },
+    );
+    return internalRequest(this.sdk, '/dispatch', 'GET', { query: { taskId } });
+  }
+
+  /**
+   * @param {string} id
+   * @returns {Promise<Object>} the message
+   */
+  async get(id) {
+    return internalRequest(this.sdk, this._id(id), 'GET');
+  }
+
+  /**
+   * Stop an open message. Its links stop working.
+   * @param {string} id
+   * @param {Object} options
+   * @param {string} options.reason
+   * @returns {Promise<Object>} the message, with `changed`
+   */
+  async stop(id, { reason } = {}) {
+    return internalRequest(this.sdk, `${this._id(id)}/stop`, 'POST', {
+      body: { reason },
+    });
+  }
+
+  /**
+   * Record that someone the message was sent to accepted it by phone.
+   * @param {string} id
+   * @param {Object} options
+   * @param {'user'|'contact'} options.personType
+   * @param {string} options.personId - one of the message's `askedPeople`
+   * @returns {Promise<Object>} the message, with `changed`. 409
+   *   `dispatch_already_accepted` when someone else accepted first
+   */
+  async accept(id, { personType, personId } = {}) {
+    return internalRequest(this.sdk, `${this._id(id)}/accept`, 'POST', {
+      body: { personType, personId },
+    });
+  }
+
+  /**
+   * Add a line to an open message.
+   * @param {string} id
+   * @param {Object} options
+   * @param {string} options.text
+   * @param {string} options.key - the same key again adds nothing
+   * @returns {Promise<Object>} the message, with `changed`
+   */
+  async update(id, { text, key } = {}) {
+    return internalRequest(this.sdk, `${this._id(id)}/update`, 'POST', {
+      body: { text, key },
+    });
+  }
+
+  /**
+   * Try again what the message says did not happen: `can.tryAgain`.
+   * @param {string} id
+   * @returns {Promise<Object>} the message
+   */
+  async retry(id) {
+    return internalRequest(this.sdk, `${this._id(id)}/retry`, 'POST', {
+      body: {},
+    });
+  }
+}

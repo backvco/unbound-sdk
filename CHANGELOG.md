@@ -1,3 +1,7 @@
+## Unreleased
+
+- feat: `sdk.dispatch`: `preview`, `send`, `list`, `get`, `stop`, `accept`, `update`, `retry` for on-call messages from a task. Needs Dispatch on for the account.
+
 ## 4.13.218
 
 - feat: `sdk.taskRouter.task.counts` accepts `type` and counts one task type only. The response repeats `type`.
