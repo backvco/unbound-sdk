@@ -164,7 +164,11 @@ export class PortalOnCallService {
 
   /**
    * The numbers and emails they are reached on while on call. The shape of
-   * `sdk.serviceProfiles.onCall.getPersonReach`, without person and canEdit.
+   * `sdk.serviceProfiles.onCall.getPersonReach`, without person and canEdit,
+   * with `texts` about the number for texts: `{ hasAgreed, wasStopped,
+   * startNumber }`, or null without one. wasStopped: they agreed once and it
+   * was taken back, by STOP or by their phone company. Then our texts stay
+   * blocked until they text START to startNumber
    */
   async reach({ headers } = {}) {
     return this._call('GET', '/reach', { headers });
@@ -205,6 +209,17 @@ export class PortalOnCallService {
       headers,
       body: { type, address, uses, code },
     });
+  }
+
+  /**
+   * "I agree to texts", for a number that somebody else entered.
+   * @param {Object} options
+   * @param {string} options.id - the number they were shown (`ways.text.id`)
+   * @returns {Promise<Object>} as `reach`, `texts.wasStopped` as it was before.
+   *   409 `number_changed`: another number is used for texts by now
+   */
+  async agreeToTexts({ id, headers } = {}) {
+    return this._call('POST', '/reach/agree', { headers, body: { id } });
   }
 
   /**

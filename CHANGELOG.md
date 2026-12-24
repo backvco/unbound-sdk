@@ -1,3 +1,8 @@
+## 4.13.234
+
+- feat: `sdk.portalClients.onCall.agreeToTexts`, for a number that somebody else entered. `sdk.portalClients.onCall.reach` returns `texts` (`hasAgreed`, `wasStopped`, `startNumber`).
+- feat: a client's manager changes the email of one of the client's own people: `sdk.portalClients.people.saveEmail`. `canEditEmail` in `getReach` says whether it is possible.
+
 ## 4.13.233
 
 - feat: `taskRouter.task.complete({ confirmOnCallClose })`: closes a task whose on-call message is still open. Without it such a close is refused with 409 and `body.code` `on_call_message_open`.

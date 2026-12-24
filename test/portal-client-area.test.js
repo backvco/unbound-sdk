@@ -48,6 +48,7 @@ test('people of a client: how one is reached, and a phone in the invite', async 
   await people.invite('363a', nora);
   await people.getReach('363a', 'm1');
   await people.saveReach('363a', 'm1', { choices, x: 1 });
+  await people.saveEmail('363a', 'm1', { email: 'n@x.example', x: 1 });
   const path = '/portal-clients/363a/people';
   assert.deepEqual(
     calls.map((c) => [c.method, c.endpoint, c.body]),
@@ -55,9 +56,11 @@ test('people of a client: how one is reached, and a phone in the invite', async 
       ['POST', path, nora],
       ['GET', `${path}/m1/reach`, undefined],
       ['PUT', `${path}/m1/reach`, { choices }],
+      ['PUT', `${path}/m1/email`, { email: 'n@x.example' }],
     ],
   );
   await assert.rejects(people.getReach('363a'), /memberId/);
+  await assert.rejects(people.saveEmail('363a', 'm1'), /email/);
 });
 
 test('hours of a client, and the headers of the visitor', async () => {

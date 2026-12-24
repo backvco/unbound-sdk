@@ -121,8 +121,9 @@ export class PortalClientPeopleService {
    * @param {object} [options]
    * @param {object} [options.headers] see list()
    * @returns {Promise<{id: string, name: string|null, isYou: boolean,
-   *   canEdit: boolean, status: object|null, reach: object|null}>} reach: as
-   *   `sdk.portalClients.onCall.reach`
+   *   canEdit: boolean, canEditEmail: boolean, status: object|null,
+   *   reach: object|null}>} reach: as `sdk.portalClients.onCall.reach`,
+   *   without `texts`
    */
   async getReach(clientId, memberId, { headers } = {}) {
     return send(this.sdk, {
@@ -148,6 +149,30 @@ export class PortalClientPeopleService {
       path: () => at(clientId, 'people', memberId, 'reach'),
       method: 'PUT',
       body: { choices },
+      headers,
+    });
+  }
+
+  /**
+   * Change the email of one of the client's own people. It is also what they
+   * sign in with: they are signed out everywhere, open links to set a password
+   * end, and the old address is told. Only when `canEditEmail` is true.
+   * @param {string} clientId
+   * @param {string} memberId id from list()
+   * @param {object} change
+   * @param {string} change.email
+   * @param {object} [options]
+   * @param {object} [options.headers] see list()
+   * @returns {Promise<object>} as getReach, with `needsInvite`: they never
+   *   signed in, so send the invite again (`resend`). 403 `view_only`,
+   *   `email_not_here`, 409 `email_not_usable`: somebody else signs in with it
+   */
+  async saveEmail(clientId, memberId, { email } = {}, { headers } = {}) {
+    return send(this.sdk, {
+      needs: { clientId, memberId, email },
+      path: () => at(clientId, 'people', memberId, 'email'),
+      method: 'PUT',
+      body: { email },
       headers,
     });
   }
