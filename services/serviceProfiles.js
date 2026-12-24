@@ -1,4 +1,5 @@
 import { internalRequest } from '../base.js';
+import { ServiceProfilesAlertPlanService } from './serviceProfilesAlertPlan.js';
 import { ServiceProfilesOnCallService } from './serviceProfilesOnCall.js';
 
 // CC Profiles (plans/tas-build-1-contract.md §4/§5). Mounted at
@@ -7,6 +8,7 @@ import { ServiceProfilesOnCallService } from './serviceProfilesOnCall.js';
 export class ServiceProfilesService {
   constructor(sdk) {
     this.sdk = sdk;
+    this.alertPlan = new ServiceProfilesAlertPlanService(sdk);
     this.onCall = new ServiceProfilesOnCallService(sdk);
   }
 
@@ -106,6 +108,8 @@ export class ServiceProfilesService {
    *   that profile's records, null to go back to its own
    * @param {string[]} [options.confirmSamePracticeProfileIds] - as in create()
    * @param {boolean} [options.confirmLoseAccess] - as in create()
+   * @param {Object} [options.settings] - replaces all settings, but leaving
+   *   out `settings.alertPlan` keeps the saved one. null takes it away
    * @returns {Promise<Object>} profile + sharesRecordsWith, alsoChanged
    *   [{id,name}]
    */
@@ -220,7 +224,7 @@ export class ServiceProfilesService {
   /**
    * Account-wide CC Profiles settings (label and default
    * contact-match mode). contactScopeMode is never exposed here.
-   * @returns {Promise<{answersFor: string|null, labelOne: string, labelMany: string, contactMatchMode: string}>}
+   * @returns {Promise<{answersFor: string|null, labelOne: string, labelMany: string, contactMatchMode: string, alertPlan: Object|null}>}
    */
   async getSettings() {
     return internalRequest(this.sdk, '/serviceProfiles/settings', 'GET');
@@ -233,6 +237,8 @@ export class ServiceProfilesService {
    * @param {string} [options.labelOne]
    * @param {string} [options.labelMany]
    * @param {'off'|'matchOnly'|'matchAndCreate'} [options.contactMatchMode]
+   * @param {Object|null} [options.alertPlan] - the default alert plan of all
+   *   CC Profiles, null for the starting values. See `alertPlan.get()`
    * @returns {Promise<Object>} the same shape as getSettings()
    */
   async updateSettings(options) {

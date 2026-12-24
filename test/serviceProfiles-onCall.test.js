@@ -173,3 +173,19 @@ test("calendar :: My on-call and cover", async () => {
   ]);
   await assert.rejects(service.acceptCover(), /requestId is required/);
 });
+
+test("alert plan: get, and a preview of a draft", async () => {
+  const { service, calls } = build(ServiceProfilesService);
+  await service.alertPlan.get("p1");
+  const alertPlan = { urgent: { rounds: 1 } };
+  await service.alertPlan.preview("p1", { alertPlan, level: "account" });
+  assert.deepEqual(calls, [
+    ["GET", "/serviceProfiles/p1/alertPlan", undefined],
+    [
+      "POST",
+      "/serviceProfiles/p1/alertPlan/preview",
+      { alertPlan, level: "account" },
+    ],
+  ]);
+  await assert.rejects(service.alertPlan.get(), /required/);
+});
