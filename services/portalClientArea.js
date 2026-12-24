@@ -135,8 +135,10 @@ export class PortalClientHoursService {
    * @param {string} clientId serviceProfileId
    * @param {object} [options]
    * @param {object} [options.headers] forwarded-host headers
-   * @returns {Promise<{timezone, isSet, windows, closures, version, can,
-   *   holidaySets}>} holidaySets only for who may change the hours
+   * @returns {Promise<{timezone, isSet, windows, closures, version,
+   *   isOnCallWhenClosed, can, holidaySets}>} holidaySets only for who may
+   *   change the hours. isOnCallWhenClosed: an on-call role covers the times
+   *   the office is closed
    */
   async get(clientId, { headers } = {}) {
     return send(this.sdk, {
