@@ -131,19 +131,34 @@ export class RecordTypesService {
   /**
    * Delete a recordType
    * @param {string} id - RecordType ID to delete
-   * @returns {Promise<Object>} Deletion confirmation
+   * @param {Object} [options]
+   * @param {string} [options.moveToRecordTypeId] - Where its records go. Required
+   *   when it has any: without it the API answers 409 'record_type_has_records'
+   * @returns {Promise<Object>} { id }, or { id, moving: true } when there are
+   *   more records to move: send the same request again
    * @example
    * await sdk.recordTypes.delete('recordTypeId');
+   * @example
+   * await sdk.recordTypes.delete('recordTypeId', {
+   *   moveToRecordTypeId: 'otherRecordTypeId',
+   * });
    */
-  async delete(id) {
+  async delete(id, { moveToRecordTypeId } = {}) {
     this.sdk.validateParams(
-      { id },
+      { id, moveToRecordTypeId },
       {
         id: { type: 'string', required: true },
+        moveToRecordTypeId: { type: 'string', required: false },
       },
     );
 
-    const result = await internalRequest(this.sdk, `/recordTypes/${id}`, 'DELETE');
+    const params = moveToRecordTypeId ? { body: { moveToRecordTypeId } } : {};
+    const result = await internalRequest(
+      this.sdk,
+      `/recordTypes/${id}`,
+      'DELETE',
+      params,
+    );
     return result;
   }
 
