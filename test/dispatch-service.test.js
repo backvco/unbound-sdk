@@ -64,3 +64,13 @@ test('sdk.dispatch is on the sdk and checks what it needs', async () => {
   await assert.rejects(() => sdk.dispatch.notice());
   await assert.rejects(() => sdk.dispatch.confirmSameCaller({}));
 });
+
+test('sdk.dispatch.done records Done for the person who accepted', async () => {
+  const { dispatch, calls } = fake();
+  const filled = { outcome: 'Fixed', note: 'Valve replaced', answers: { q_a: 'No' } };
+  await dispatch.done('d1', filled);
+  assert.deepEqual(
+    calls.map(([path, method, params]) => [method, path, params.body]),
+    [['POST', '/dispatch/d1/done', filled]],
+  );
+});

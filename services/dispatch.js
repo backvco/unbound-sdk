@@ -174,6 +174,27 @@ export class DispatchService {
   }
 
   /**
+   * Record Done for the person who accepted, told by phone: `can.recordDone`.
+   * Only where the CC Profile asks for Done. What to fill in is `done.form`
+   * of the message: `outcomes`, `note` (off, optional, required) and
+   * `elements`, the questions as script page fields.
+   * @param {string} id
+   * @param {Object} options
+   * @param {string} [options.outcome] - one of `done.form.outcomes`
+   * @param {string} [options.note]
+   * @param {Object} [options.answers] - by question key (`element.name`)
+   * @returns {Promise<Object>} the message, with `changed`. 400 when
+   *   something asked for is missing or does not fit: the message says
+   *   what, in plain words. 409 `dispatch_not_accepted`,
+   *   `dispatch_done_not_asked`, `dispatch_already_stopped`
+   */
+  async done(id, { outcome, note, answers } = {}) {
+    return internalRequest(this.sdk, `${this._id(id)}/done`, 'POST', {
+      body: { outcome, note, answers },
+    });
+  }
+
+  /**
    * Add a line to an open message, or answer a question of the person on call
    * (a line in `updates` with `kind: 'question'`). They are told of an answer.
    * @param {string} id
