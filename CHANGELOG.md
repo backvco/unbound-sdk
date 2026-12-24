@@ -1,3 +1,7 @@
+## 4.13.233
+
+- feat: `taskRouter.task.complete({ confirmOnCallClose })`: closes a task whose on-call message is still open. Without it such a close is refused with 409 and `body.code` `on_call_message_open`.
+
 ## 4.13.232
 
 - feat: a client's manager looks after how its people are reached on call: `sdk.portalClients.people.getReach` and `saveReach`, `reach` in `list`, and `phone` in `invite`.
