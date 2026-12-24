@@ -18,7 +18,7 @@ export class PortalClientScheduleService {
    * @param {string} clientId serviceProfileId
    * @param {object} [options]
    * @param {object} [options.headers] forwarded-host headers
-   * @returns {Promise<{items: Array<{id, name, coverage, fallback, canEdit,
+   * @returns {Promise<{items: Array<{id, name, timezone, coverage, fallback, canEdit,
    *   now: {state, until, first, backup}, waiting: number}>, can: object}>}
    *   waiting: covers that wait for approval
    */
@@ -37,7 +37,7 @@ export class PortalClientScheduleService {
    * @param {string} scheduleId id from list()
    * @param {object} [options]
    * @param {object} [options.headers] see list()
-   * @returns {Promise<object>} the item of list() with timezone, turns,
+   * @returns {Promise<object>} the item of list() with turns,
    *   changes, hasBackup, can. With canEdit also version, warnings, requests,
    *   edit (the turns to start a form with), nextStart and people (who can be
    *   chosen: contacts who can sign in)
