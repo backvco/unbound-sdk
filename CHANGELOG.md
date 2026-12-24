@@ -1,7 +1,7 @@
 ## 4.13.220
 
 - feat: customer portal sign-in per client: `sdk.portalAuth` can remember a device, renew it, and list and end own sessions; `sdk.portalClients` lists the clients of the signed-in person.
-- feat: `sdk.serviceProfiles.portalPeople`: who from a client may sign in to the portal.
+- feat: `sdk.serviceProfiles.portal`: `listMembers`, `invite`, `resend`, `remove` for who from a client may sign in to the portal.
 
 ## 4.13.219
 
