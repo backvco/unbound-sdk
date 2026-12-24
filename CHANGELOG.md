@@ -1,3 +1,7 @@
+## 4.13.216
+
+- feat: `sdk.workflows.sessions.update(id, data, { httpOnly })` sends a slow step over HTTP. `sdk.scripts.fields` and `get` describe chat and workflow triggers.
+
 ## 4.13.210
 
 - feat: `sdk.scripts`: `list`, `get`, `fields`, `create`, `save`, `publish`, `delete` for simple scripts (Setup > Scripts).
