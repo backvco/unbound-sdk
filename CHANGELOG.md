@@ -1,5 +1,7 @@
 ## 4.13.229
 
+- feat: messages to a client's office: `sdk.dispatch.send` needs no on-call role for them, and `sdk.dispatch.sendNow(id)` sends one that waits for opening or for the daily summary.
+- feat: `sdk.portalClients.messages` (`list`, `get`): a client's people read the client's messages in the customer portal, with the email status.
 - docs: `emergencies` in `sdk.calendar.getMyOnCall` and `isContactTold` in the answer of `addShift` and `addChange`. No code changed.
 
 ## 4.13.228
