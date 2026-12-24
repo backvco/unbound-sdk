@@ -155,6 +155,7 @@ test("calendar :: own on-call link", async () => {
 test("calendar :: My on-call and cover", async () => {
   const { service, calls } = build(CalendarService);
   await service.getMyOnCall();
+  await service.hasOnCall();
   await service.listOnCallPeople("s1");
   await service.askForCover("s1", { startAt: "a", endAt: "b" });
   await service.acceptCover("r1");
@@ -163,6 +164,7 @@ test("calendar :: My on-call and cover", async () => {
   const path = "/calendar/onCall";
   assert.deepEqual(calls, [
     ["GET", path, undefined],
+    ["GET", `${path}/exists`, undefined],
     ["GET", `${path}/roles/s1/people`, undefined],
     ["POST", `${path}/roles/s1/requests`, { startAt: "a", endAt: "b" }],
     ["POST", `${path}/requests/r1/accept`, undefined],

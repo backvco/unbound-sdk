@@ -135,6 +135,15 @@ export class CalendarService {
   }
 
   /**
+   * Whether the caller is on an on-call schedule, or is asked for cover now.
+   * Much lighter than getMyOnCall: for a menu.
+   * @returns {Promise<{hasOnCall: boolean}>}
+   */
+  async hasOnCall() {
+    return internalRequest(this.sdk, '/calendar/onCall/exists', 'GET');
+  }
+
+  /**
    * Who can be asked on a role the caller is on, with turns to swap.
    * @param {string} scheduleId
    * @returns {Promise<{timezone: string, needsApproval: boolean,
