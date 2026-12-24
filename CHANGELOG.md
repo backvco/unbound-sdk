@@ -1,3 +1,7 @@
+## Next
+
+- feat: `sdk.serviceProfiles.alertPlan`: `get` and `preview` for the alert plan of a CC Profile. `getSettings` and `updateSettings` carry the account's default as `alertPlan`.
+
 ## 4.13.216
 
 - feat: `sdk.workflows.sessions.update(id, data, { httpOnly })` sends a slow step over HTTP. `sdk.scripts.fields` and `get` describe chat and workflow triggers.
