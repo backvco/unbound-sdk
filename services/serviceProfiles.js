@@ -1,6 +1,7 @@
 import { internalRequest } from '../base.js';
 import { ServiceProfilesAlertPlanService } from './serviceProfilesAlertPlan.js';
 import { ServiceProfilesOnCallService } from './serviceProfilesOnCall.js';
+import { ServiceProfilesPortalPeopleService } from './serviceProfilesPortalPeople.js';
 
 // CC Profiles (plans/tas-build-1-contract.md §4/§5). Mounted at
 // /serviceProfiles (checkApiAuth). numbers/availableNumbers/
@@ -10,6 +11,7 @@ export class ServiceProfilesService {
     this.sdk = sdk;
     this.alertPlan = new ServiceProfilesAlertPlanService(sdk);
     this.onCall = new ServiceProfilesOnCallService(sdk);
+    this.portal = new ServiceProfilesPortalPeopleService(sdk);
   }
 
   /**
