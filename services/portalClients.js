@@ -1,4 +1,5 @@
 import { internalRequest } from '../base.js';
+import { PortalOnCallService } from './portalOnCall.js';
 
 // Client portal slice 4 (plans/tas-portal-spec.md section 9): a portal
 // visitor's own clients and Home, through the SAME endpoints the later
@@ -9,6 +10,7 @@ import { internalRequest } from '../base.js';
 export class PortalClientsService {
   constructor(sdk) {
     this.sdk = sdk;
+    this.onCall = new PortalOnCallService(sdk);
   }
 
   /**

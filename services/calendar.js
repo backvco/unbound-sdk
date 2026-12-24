@@ -214,6 +214,55 @@ export class CalendarService {
     );
   }
 
+  /**
+   * On-call messages the caller was sent: the open ones, and those they
+   * accepted and can still read. Needs Dispatch on for the account. The shape
+   * of a message is that of `sdk.portalClients.onCall.message`.
+   * @returns {Promise<{items: Array<Object>}>}
+   */
+  async listOnCallMessages() {
+    return internalRequest(this.sdk, '/calendar/onCall/messages', 'GET');
+  }
+
+  /**
+   * What the link of a text or email leads to, for the signed-in user.
+   * @param {string} token - the `t` of the link
+   * @returns {Promise<{state: 'message'|'otherPerson', id?: string}>}
+   */
+  async openOnCallMessageLink(token) {
+    this._needId({ token });
+    return internalRequest(this.sdk, '/calendar/onCall/messages/link', 'POST', {
+      body: { token },
+    });
+  }
+
+  async getOnCallMessage(id) {
+    return internalRequest(this.sdk, this._messagePath(id), 'GET');
+  }
+
+  /** Save that the caller opened it, and return it. */
+  async openOnCallMessage(id) {
+    return internalRequest(this.sdk, `${this._messagePath(id)}/open`, 'POST');
+  }
+
+  /**
+   * @param {string} id
+   * @param {{answer: 'accept'|'decline'|'question', text?: string,
+   *   key?: string}} answer - text and key: of the question
+   * @returns {Promise<Object>} the message. 409 `dispatch_already_<state>`
+   *   when it is too late
+   */
+  async answerOnCallMessage(id, { answer, text, key } = {}) {
+    return internalRequest(this.sdk, `${this._messagePath(id)}/answer`, 'POST', {
+      body: { answer, text, key },
+    });
+  }
+
+  _messagePath(id) {
+    this._needId({ id });
+    return `/calendar/onCall/messages/${encodeURIComponent(id)}`;
+  }
+
   _needId(params) {
     const [name] = Object.keys(params);
     this.sdk.validateParams(params, {

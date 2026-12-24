@@ -174,16 +174,18 @@ export class DispatchService {
   }
 
   /**
-   * Add a line to an open message.
+   * Add a line to an open message, or answer a question of the person on call
+   * (a line in `updates` with `kind: 'question'`). They are told of an answer.
    * @param {string} id
    * @param {Object} options
    * @param {string} options.text
    * @param {string} options.key - the same key again adds nothing
+   * @param {string} [options.answerTo] - the `key` of the question
    * @returns {Promise<Object>} the message, with `changed`
    */
-  async update(id, { text, key } = {}) {
+  async update(id, { text, key, answerTo } = {}) {
     return internalRequest(this.sdk, `${this._id(id)}/update`, 'POST', {
-      body: { text, key },
+      body: answerTo ? { text, key, answerTo } : { text, key },
     });
   }
 

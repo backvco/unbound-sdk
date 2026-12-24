@@ -377,6 +377,7 @@ export {
 export { VerificationService } from './services/verification.js';
 export { PortalsService } from './services/portals.js';
 export { PortalClientsService } from './services/portalClients.js';
+export { PortalOnCallService } from './services/portalOnCall.js';
 export { PortalAuthService } from './services/portalAuth.js';
 export { DealRegistrationsService } from './services/dealRegistrations.js';
 export { DiscountApprovalsService } from './services/discountApprovals.js';

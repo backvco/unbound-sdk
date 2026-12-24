@@ -1,3 +1,9 @@
+## Unreleased
+
+- feat: `sdk.portalClients.onCall`: the On-call area of a customer portal. `openLink`, `askCode`, `enterCode`, `messages`, `message`, `open`, `answer`, `shifts`, `peopleToAsk`, `askForCover`, `acceptCover`, `declineCover`, `cancelCover`, `socketToken`.
+- feat: `sdk.calendar`: `listOnCallMessages`, `openOnCallMessageLink`, `getOnCallMessage`, `openOnCallMessage`, `answerOnCallMessage`. `getMyOnCall` also returns `covered`: who took over a turn of the caller.
+- feat: `sdk.dispatch.update` accepts `answerTo`, to answer a question of the person on call.
+
 ## 4.13.221
 
 - feat: `sdk.dispatch.notice` and `sdk.dispatch.confirmSameCaller` for the "same caller again" notice on a new contact. `sdk.dispatch.send` accepts `script: { sessionId, stepId }` for a message a script's "Message on-call" step asked for.
