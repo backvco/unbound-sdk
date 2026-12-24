@@ -1,3 +1,7 @@
+## 4.13.224
+
+- feat: `sdk.reporting.onCall` and `sdk.reporting.onCallRows`: on-call messages and returned tasks by queue and agent, and the rows behind each number.
+
 ## 4.13.223
 
 - feat: `sdk.dispatch.done`: an agent records Done for the person who accepted an on-call message, told by phone. The message carries the form in `done.form`.
