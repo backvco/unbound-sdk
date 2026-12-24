@@ -201,6 +201,55 @@ export class ReportingService {
   }
 
   /**
+   * On-call numbers (Dispatch): waiting on the on-call person, and work on
+   * tasks that came back from on-call. Their own numbers, beside the
+   * contact's. Needs reporting:read and capability.dispatch (403 without).
+   * @param {Object} params - { from, to, queueIds }
+   * @returns {Promise<Object>} { totals: { onCall, returned }, queues: [{ queueId, queueName, onCall, returned }], agents: [{ userId, userName, returned }] }.
+   *   onCall: { messages, accepted, endedNotAccepted, stillWaiting, waitSec, acceptSecAvg, acceptSecMax }.
+   *   returned: { returns, taken, withdrawn, waitingForAgent, agentWaitSecAvg, workSec, wrapUpSec }.
+   *   An average with nothing to average is null
+   * @example
+   * await sdk.reporting.onCall({ from, to, queueIds: ['...'] });
+   */
+  async onCall({ from, to, queueIds } = {}) {
+    this.sdk.validateParams(
+      { from, to },
+      { from: { type: 'string', required: true }, to: { type: 'string', required: true } },
+    );
+    return internalRequest(
+      this.sdk,
+      `/reporting/onCall${queryString({ from, to, queueIds })}`,
+      'GET',
+    );
+  }
+
+  /**
+   * The rows behind an on-call number, newest first.
+   * @param {Object} params - { kind: 'messages'|'returns', only?, from, to, queueIds?, userId?, cursor?, limit? }.
+   *   only: 'accepted' | 'notAccepted' for messages, 'taken' for returns. userId: returns one agent took
+   * @returns {Promise<Object>} { kind, rows, hasMore, cursor }. messages rows: { id, taskId, queueId, queueName, profileName, urgency, state, sentAt, acceptedAt, acceptedByName, acceptedVia, closedAt, waitSec }.
+   *   returns rows: { taskId, returnNo, queueId, queueName, profileName, reason, outcome, neededAt, acceptedAt, endedAt, agentWaitSec, workSec, wrapUpSec, userId, userName }
+   * @example
+   * await sdk.reporting.onCallRows({ kind: 'messages', only: 'notAccepted', from, to });
+   */
+  async onCallRows({ kind, only, from, to, queueIds, userId, cursor, limit } = {}) {
+    this.sdk.validateParams(
+      { kind, from, to },
+      {
+        kind: { type: 'string', required: true },
+        from: { type: 'string', required: true },
+        to: { type: 'string', required: true },
+      },
+    );
+    return internalRequest(
+      this.sdk,
+      `/reporting/onCall/rows${queryString({ kind, only, from, to, queueIds, userId, cursor, limit })}`,
+      'GET',
+    );
+  }
+
+  /**
    * A1b #11: idle-seat snapshot (userLicenses joined to last-activity
    * signals) -- gated on the EXISTING admin:license:manage scope, no new
    * scope (security.md §B.1).
