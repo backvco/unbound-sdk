@@ -70,8 +70,9 @@ export class ScriptsService {
    * @param {Object} [options]
    * @param {string} [options.versionId] - look at one of its versions
    * @returns {Promise<{id, name, mode, script: {opening, questions, closing,
-   *   addToDescription}|null, version: {id, rev, isPublished, isCurrent}|null,
-   *   versions: Array<Object>, problems: Array<{message, question?}>,
+   *   closingFor?, triggers?, addToDescription}|null, version: {id, rev, isPublished, isCurrent}|null,
+   *   versions: Array<Object>, problems: Array<{message, questionKey?,
+   *   triggerKey?}>,
    *   usedBy, folderId, serviceProfileId, serviceProfileName}>} script is null
    *   for one made in the workflow builder
    */
@@ -88,7 +89,8 @@ export class ScriptsService {
    * @returns {Promise<{groups: Array<{object: string, fields: Array<{path,
    *   label, fits: string[], maxLength?, options?, isCustom?}>}>,
    *   sources: Array<{object: string, fields: Array<{path, label,
-   *   starts: string[]}>}>}>}
+   *   starts: string[]}>}>, canText: boolean}>} canText: some queue has a
+   *   number to text from
    */
   async fields() {
     return internalRequest(this.sdk, '/scripts/fields', 'GET');
@@ -101,7 +103,9 @@ export class ScriptsService {
    * @param {string} [options.copyFrom] - id of the script to copy
    * @param {string} [options.serviceProfileId] - the CC Profile it is for. Left
    *   out, every queue and CC Profile can use it
-   * @returns {Promise<{id: string}>}
+   * @returns {Promise<{id: string, leftOut?: 'webhook'}>} leftOut: the copied
+   *   script calls another system, which only people who manage workflows may
+   *   set up, so the copy does not
    */
   async create({ name, starter, copyFrom, serviceProfileId }) {
     this.sdk.validateParams({ name }, { name: ID });
@@ -165,6 +169,17 @@ export class ScriptsService {
   async share(scriptId) {
     this.sdk.validateParams({ scriptId }, { scriptId: ID });
     return internalRequest(this.sdk, `/scripts/${scriptId}/share`, 'POST');
+  }
+
+  /**
+   * Hands a script over to the workflow builder. No way back, and only for
+   * people who may manage workflows. Queues and CC Profiles keep using it.
+   * @param {string} scriptId
+   * @returns {Promise<{id: string, mode: 'advanced'}>}
+   */
+  async convertToAdvanced(scriptId) {
+    this.sdk.validateParams({ scriptId }, { scriptId: ID });
+    return internalRequest(this.sdk, `/scripts/${scriptId}/advanced`, 'POST');
   }
 
   /**

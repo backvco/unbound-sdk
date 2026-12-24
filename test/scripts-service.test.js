@@ -54,6 +54,7 @@ test('lists, choices and places of scripts', async () => {
   await scripts.move('w1', 'f1');
   await scripts.move('w1', null);
   await scripts.share('w1');
+  await scripts.convertToAdvanced('w1');
   assert.deepEqual(
     calls.map(([path, method, params]) => [method, path, params?.body || params?.query]),
     [
@@ -65,6 +66,7 @@ test('lists, choices and places of scripts', async () => {
       ['PUT', '/scripts/w1/folder', { folderId: 'f1' }],
       ['PUT', '/scripts/w1/folder', { folderId: null }],
       ['POST', '/scripts/w1/share', undefined],
+      ['POST', '/scripts/w1/advanced', undefined],
     ],
   );
 });
