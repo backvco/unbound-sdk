@@ -27,6 +27,9 @@ export class TaskService {
    * @param {string} [options.parentTaskId] - Parent task id (wrapUp follow-up / requeue)
    * @param {string} [options.preferredWorkerId] - Preferred worker id persisted on create INSERT
    * @param {string} [options.direction] - Who started the contact: 'inbound' (the customer), 'outbound' (us) or 'internal' (between colleagues). A call with a `cdrId` takes it from the call when omitted.
+   * @param {string} [options.from] - Number or address that started the contact. Saved on the task, and used for the closed-queue reply to a text. A call with a `cdrId` takes it from the call when omitted.
+   * @param {string} [options.to] - Number or address that was contacted; a closed-queue reply to a text is sent from it. A call with a `cdrId` takes it from the call when omitted.
+   * @param {number} [options.queueClosedHop] - How many closed queues this contact has already been sent on from
    * @param {string} [options.source] - Engagement `source` when `createEngagement` is true (e.g. `'portal'`)
    * @param {Object} [options.metadata] - Arbitrary metadata to attach to the task at creation (e.g. `{ textConversationId }`). Passed through as-is; whether it is persisted depends on the receiving endpoint honoring `metadata` in the request body.
    * @returns {Promise<Object>} Object containing the created task information
@@ -95,6 +98,9 @@ export class TaskService {
       metadata,
       source,
       direction,
+      from,
+      to,
+      queueClosedHop,
     } = options;
 
     this.sdk.validateParams(
@@ -120,6 +126,9 @@ export class TaskService {
         metadata,
         source,
         direction,
+        from,
+        to,
+        queueClosedHop,
       },
       {
         type: { type: 'string', required: true },
@@ -143,6 +152,9 @@ export class TaskService {
         metadata: { type: 'object', required: false },
         source: { type: 'string', required: false },
         direction: { type: 'string', required: false },
+        from: { type: 'string', required: false },
+        to: { type: 'string', required: false },
+        queueClosedHop: { type: 'number', required: false },
       },
     );
 
@@ -227,6 +239,18 @@ export class TaskService {
 
     if (direction !== undefined) {
       params.body.direction = direction;
+    }
+
+    if (from !== undefined) {
+      params.body.from = from;
+    }
+
+    if (to !== undefined) {
+      params.body.to = to;
+    }
+
+    if (queueClosedHop !== undefined) {
+      params.body.queueClosedHop = queueClosedHop;
     }
 
     const result = await internalRequest(this.sdk, '/taskRouter/tasks', 'POST', params);

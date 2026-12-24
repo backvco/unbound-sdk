@@ -26,3 +26,20 @@ test('TaskService.create leaves direction out when it is not given', async () =>
   const body = await createdBody({ type: 'sms', queueId: 'q1' });
   assert.deepEqual(body, { type: 'sms', queueId: 'q1' });
 });
+
+test('TaskService.create sends the numbers and the closed-queue hop', async () => {
+  const body = await createdBody({
+    type: 'sms',
+    queueId: 'q1',
+    from: '+13175550100',
+    to: '+13175550199',
+    queueClosedHop: 2,
+  });
+  assert.deepEqual(body, {
+    type: 'sms',
+    queueId: 'q1',
+    from: '+13175550100',
+    to: '+13175550199',
+    queueClosedHop: 2,
+  });
+});

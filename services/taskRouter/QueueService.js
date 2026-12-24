@@ -44,9 +44,11 @@ export class QueueService {
    * @param {string} rules[].trigger - 'maxWait' | 'noAgents' | 'capacity' | 'closed'
    * @param {string} rules[].action - 'none' | 'complete' | 'leaveMessage' | 'callback' | 'routeToQueue' | 'rebalance' | 'routeToWorkflow' | 'routeToDestination'
    * @param {Object} [rules[].options] - Action-specific options (e.g. maxWaitSeconds, targetWorkflowId, destination)
+   * @param {string} [rules[].callerId] - For routeToDestination on phoneCall, the number shown: 'dialed' (the number the customer called, else the queue's), 'customer', or one of the account's own numbers ('+13175550100')
    * @param {string[]} [rules[].candidateQueueIds] - Candidate queue ids for routeToQueue/rebalance actions
    * @returns {Promise<Object>} result
    * @returns {Object[]} result.overflowRules - The stored rules, as written
+   * @returns {Object[]} result.closedLoops - Closed settings that send contacts round in a circle: `[{ channel, queues: ['Sales', 'Support', 'Sales'] }]`, empty when none. The rules are stored either way.
    *
    * @example
    * await sdk.taskRouter.queues.setOverflowRules('queue123', [
