@@ -7,6 +7,15 @@ import { internalRequest } from "../base.js";
  */
 
 /**
+ * @typedef {Object} OnCallAddress - a saved number or email of a contact
+ * @property {string} id
+ * @property {string} address
+ * @property {string|null} extension
+ * @property {boolean} isMain
+ * @property {boolean} isUnverified - the person never proved it is theirs
+ */
+
+/**
  * @typedef {Object} OnCallRotation
  * @property {'weekly'|'daily'|'weekdaysWeekends'|'samePerson'} pattern
  * @property {string} timezone - IANA name. Turns change hands at local time
@@ -435,6 +444,58 @@ export class ServiceProfilesOnCallService {
   /** @returns {Promise<OnCallLink>} */
   async deletePersonLink(profileId, person) {
     return this._personLink(profileId, person, "DELETE");
+  }
+
+  _personReach(profileId, person, method, params) {
+    const personType = person?.type;
+    const personId = person?.id;
+    return this._request(
+      { profileId, personType, personId },
+      `/people/${personType}/${personId}/reach`,
+      method,
+      params,
+    );
+  }
+
+  /**
+   * Which number or email a person on call is reached on. Staff are shown
+   * without their number: { callTo, rings, hasMobile }.
+   * @param {string} profileId - one where the person is on call
+   * @param {OnCallPerson} person
+   * @returns {Promise<{person: OnCallPerson, canEdit: boolean,
+   *   phones: OnCallAddress[], emails: OnCallAddress[],
+   *   ways: Object<string, {id: string|null, isChosen: boolean}>,
+   *   problems: string[]}>} ways: call, callSecond, text and email. problems:
+   *   cannotCall, cannotText, cannotEmail, textToLandline, callHasExtension
+   */
+  async getPersonReach(profileId, person) {
+    return this._personReach(profileId, person, "GET");
+  }
+
+  /**
+   * Only for contacts. Needs someone who may change on-call for every client
+   * that uses them, else 403 `view_only`.
+   * @param {string} profileId
+   * @param {OnCallPerson} person
+   * @param {{choices: Object<string, {id: string}|{address: string}|null>}}
+   *   change - by way. id: one of theirs. address: a new one, used at once and
+   *   unverified. null: nothing chosen, the main one is used
+   */
+  async savePersonReach(profileId, person, { choices } = {}) {
+    return this._personReach(profileId, person, "PUT", { body: { choices } });
+  }
+
+  /**
+   * Everyone on a role, and whether they can be called, texted and emailed.
+   * @returns {Promise<{items: Array<{type: string, id: string, name: string,
+   *   canCall: boolean, canText: boolean, canEmail: boolean}>}>}
+   */
+  async listReach(profileId, scheduleId) {
+    return this._request(
+      { profileId, scheduleId },
+      `/${scheduleId}/reach`,
+      "GET",
+    );
   }
 }
 

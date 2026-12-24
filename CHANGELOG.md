@@ -1,3 +1,7 @@
+## 4.13.230
+
+- feat: how each on-call person is reached: `sdk.serviceProfiles.onCall.getPersonReach`, `savePersonReach` and `listReach`, `sdk.calendar.getMyReach`, `saveMyReach`, `askMyReachCode` and `confirmMyReach`, and `sdk.portalClients.onCall.reach`, `saveReach`, `askReachCode` and `confirmReach`.
+
 ## 4.13.229
 
 - feat: messages to a client's office: `sdk.dispatch.send` needs no on-call role for them, and `sdk.dispatch.sendNow(id)` sends one that waits for opening or for the daily summary.

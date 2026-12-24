@@ -17,7 +17,7 @@ export class PortalOnCallService {
 
   _call(method, path, { headers = {}, body } = {}) {
     const params = { headers: { ...headers } };
-    if (method === 'POST') params.body = body || {};
+    if (method === 'POST' || method === 'PUT') params.body = body || {};
     return internalRequest(this.sdk, `${BASE}${path}`, method, params);
   }
 
@@ -160,6 +160,51 @@ export class PortalOnCallService {
   /** Take back an own request nobody accepted yet. */
   async cancelCover(requestId, { headers } = {}) {
     return this._call('DELETE', this._path('requests', requestId), { headers });
+  }
+
+  /**
+   * The numbers and emails they are reached on while on call. The shape of
+   * `sdk.serviceProfiles.onCall.getPersonReach`, without person and canEdit.
+   */
+  async reach({ headers } = {}) {
+    return this._call('GET', '/reach', { headers });
+  }
+
+  /**
+   * Choose between saved ones. A new one needs a code first.
+   * @param {Object} options
+   * @param {Object} options.choices - `{ call, callSecond, text, email }`, each
+   *   `{ id }`, or null for the main one. Only the ones named change
+   */
+  async saveReach({ choices, headers } = {}) {
+    return this._call('PUT', '/reach', { headers, body: { choices } });
+  }
+
+  /**
+   * Send a one-time code to a new number or email.
+   * @param {Object} options
+   * @param {'phone'|'email'} options.type
+   * @param {string} options.address
+   * @param {string[]} [options.uses] - call, callSecond, text or email
+   * @returns {Promise<{asked: true}>} 400 `code_not_sent`, `code_over`
+   */
+  async askReachCode({ type, address, uses, headers } = {}) {
+    return this._call('POST', '/reach/code', {
+      headers,
+      body: { type, address, uses },
+    });
+  }
+
+  /**
+   * The same again with the code. It is saved and used from now on, and what
+   * was used before is told.
+   * @returns {Promise<Object>} as `reach`. 400 `code_wrong`
+   */
+  async confirmReach({ type, address, uses, code, headers } = {}) {
+    return this._call('POST', '/reach/confirm', {
+      headers,
+      body: { type, address, uses, code },
+    });
   }
 
   /**

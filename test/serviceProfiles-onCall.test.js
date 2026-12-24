@@ -189,3 +189,34 @@ test("alert plan: get, and a preview of a draft", async () => {
   ]);
   await assert.rejects(service.alertPlan.get(), /required/);
 });
+
+test("how a person on call is reached", async () => {
+  const { service, calls } = build(ServiceProfilesService);
+  const person = { type: "contact", id: "c1" };
+  const choices = { call: { address: "+1" }, text: null };
+  await service.onCall.getPersonReach("p1", person);
+  await service.onCall.savePersonReach("p1", person, { choices });
+  await service.onCall.listReach("p1", "s1");
+  const path = "/serviceProfiles/p1/onCall";
+  assert.deepEqual(calls, [
+    ["GET", `${path}/people/contact/c1/reach`, undefined],
+    ["PUT", `${path}/people/contact/c1/reach`, { choices }],
+    ["GET", `${path}/s1/reach`, undefined],
+  ]);
+  await assert.rejects(service.onCall.getPersonReach("p1"), /required/);
+});
+
+test("calendar :: how I am reached", async () => {
+  const { service, calls } = build(CalendarService);
+  await service.getMyReach();
+  await service.saveMyReach({ callTo: "mobile" });
+  await service.askMyReachCode("+1");
+  await service.confirmMyReach({ address: "+1", code: "2" });
+  const path = "/calendar/onCall/reach";
+  assert.deepEqual(calls, [
+    ["GET", path, undefined],
+    ["PUT", path, { callTo: "mobile" }],
+    ["POST", `${path}/code`, { type: "phone", address: "+1" }],
+    ["POST", `${path}/confirm`, { type: "phone", address: "+1", code: "2" }],
+  ]);
+});

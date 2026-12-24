@@ -123,3 +123,25 @@ test('Done carries what was filled in, in the portal and in Unbound', async () =
   }
   assert.equal(calls.length, 2);
 });
+
+test('how I am reached, in the portal', async () => {
+  const { sdk, calls } = fake();
+  const { onCall } = sdk.portalClients;
+  const headers = { a: 'b' };
+  const wanted = { type: 'phone', address: '+1', uses: ['call'] };
+  await onCall.reach({ headers });
+  await onCall.saveReach({ choices: { call: { id: 'x' } }, headers });
+  await onCall.askReachCode({ ...wanted, headers });
+  await onCall.confirmReach({ ...wanted, code: '2', headers });
+  const path = '/portal-clients/on-call/reach';
+  assert.deepEqual(
+    calls.map((call) => call.slice(0, 3)),
+    [
+      ['GET', path, undefined],
+      ['PUT', path, { choices: { call: { id: 'x' } } }],
+      ['POST', `${path}/code`, wanted],
+      ['POST', `${path}/confirm`, { ...wanted, code: '2' }],
+    ],
+  );
+  assert.ok(calls.every(([, , , sent]) => sent.a === 'b'));
+});

@@ -151,6 +151,46 @@ export class CalendarService {
   }
 
   /**
+   * How they are reached themself while on call.
+   * @returns {Promise<{callTo: 'unbound'|'mobile',
+   *   rings: 'unbound'|'mobile'|null, hasMobile: boolean, mobile: string|null,
+   *   hasExtension: boolean, problems: string[]}>} rings: where a call really
+   *   goes. problems: cannotCall, cannotText
+   */
+  async getMyReach() {
+    return internalRequest(this.sdk, '/calendar/onCall/reach', 'GET');
+  }
+
+  /** @param {{callTo: 'unbound'|'mobile'}} change */
+  async saveMyReach({ callTo } = {}) {
+    return internalRequest(this.sdk, '/calendar/onCall/reach', 'PUT', {
+      body: { callTo },
+    });
+  }
+
+  /**
+   * Send a one-time code to a new mobile number of their own.
+   * @param {string} address
+   * @returns {Promise<{asked: true}>}
+   */
+  async askMyReachCode(address) {
+    return internalRequest(this.sdk, '/calendar/onCall/reach/code', 'POST', {
+      body: { type: 'phone', address },
+    });
+  }
+
+  /**
+   * Save that number. It is the mobile of their Unbound profile from now on.
+   * @param {{address: string, code: string}} proof
+   * @returns {Promise<Object>} as `getMyReach`. 400 `code_wrong`
+   */
+  async confirmMyReach({ address, code } = {}) {
+    return internalRequest(this.sdk, '/calendar/onCall/reach/confirm', 'POST', {
+      body: { type: 'phone', address, code },
+    });
+  }
+
+  /**
    * Who can be asked on a role the caller is on, with turns to swap.
    * @param {string} scheduleId
    * @returns {Promise<{timezone: string, needsApproval: boolean,
