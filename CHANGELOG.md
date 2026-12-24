@@ -1,3 +1,7 @@
+## 4.13.227
+
+- feat: a client's manager works in the customer portal: `sdk.portalClients.people` (`list`, `invite`, `resend`, `changeRole`, `remove`) and `sdk.portalClients.hours` (`get`, `save`).
+
 ## 4.13.225
 
 - feat: `sdk.portalClients.onCall.answer` and `sdk.calendar.answerOnCallMessage` pass `outcome`, `note` and `answers`, for the answer `done`.

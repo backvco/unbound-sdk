@@ -1,4 +1,8 @@
 import { internalRequest } from '../base.js';
+import {
+  PortalClientHoursService,
+  PortalClientPeopleService,
+} from './portalClientArea.js';
 import { PortalOnCallService } from './portalOnCall.js';
 
 // Client portal slice 4 (plans/tas-portal-spec.md section 9): a portal
@@ -11,6 +15,8 @@ export class PortalClientsService {
   constructor(sdk) {
     this.sdk = sdk;
     this.onCall = new PortalOnCallService(sdk);
+    this.people = new PortalClientPeopleService(sdk);
+    this.hours = new PortalClientHoursService(sdk);
   }
 
   /**
@@ -28,7 +34,7 @@ export class PortalClientsService {
   }
 
   /**
-   * One client's (almost empty) Home.
+   * One client's Home. `can` says what this person may see and change.
    * @param {string} clientId serviceProfileId
    * @param {object} [options]
    * @param {object} [options.headers] see list()

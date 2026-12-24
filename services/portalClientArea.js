@@ -1,0 +1,173 @@
+import { internalRequest } from '../base.js';
+
+// What a client's people do for their own client in the portal: people and
+// access, office hours. Part of sdk.portalClients, with the visitor's token.
+// What is allowed is decided by the API on every call.
+const at = (clientId, ...rest) =>
+  ['/portal-clients', clientId, ...rest]
+    .map((part, i) => (i ? encodeURIComponent(part) : part))
+    .join('/');
+
+function send(sdk, { needs = {}, path, method, body, headers = {} }) {
+  sdk.validateParams(
+    needs,
+    Object.fromEntries(
+      Object.keys(needs).map((key) => [
+        key,
+        {
+          type: Array.isArray(needs[key]) ? 'array' : 'string',
+          required: true,
+        },
+      ]),
+    ),
+  );
+  return internalRequest(sdk, path(), method, {
+    ...(body ? { body } : {}),
+    headers: { ...headers },
+  });
+}
+
+export class PortalClientPeopleService {
+  constructor(sdk) {
+    this.sdk = sdk;
+  }
+
+  /**
+   * Who of this client can sign in. For a manager.
+   * @param {string} clientId serviceProfileId
+   * @param {object} [options]
+   * @param {object} [options.headers] forwarded-host headers
+   * @returns {Promise<{items: Array<{id, name, email, role, status, invitedAt,
+   *   lastSeenAt, isYou, isOnCall, needsReview}>, can: object}>}
+   */
+  async list(clientId, { headers } = {}) {
+    return send(this.sdk, {
+      needs: { clientId },
+      path: () => at(clientId, 'people'),
+      method: 'GET',
+      headers,
+    });
+  }
+
+  /**
+   * @param {string} clientId
+   * @param {object} person
+   * @param {string} person.firstName
+   * @param {string} person.lastName
+   * @param {string} person.email
+   * @param {'manager'|'oncall'|'viewer'} person.role
+   * @param {object} [options]
+   * @param {object} [options.headers] see list()
+   * @returns {Promise<{id: string, emailSent: boolean}>}
+   */
+  async invite(
+    clientId,
+    { firstName, lastName, email, role } = {},
+    { headers } = {},
+  ) {
+    return send(this.sdk, {
+      needs: { clientId, firstName, lastName, email, role },
+      path: () => at(clientId, 'people'),
+      method: 'POST',
+      body: { firstName, lastName, email, role },
+      headers,
+    });
+  }
+
+  /**
+   * Send the invite again.
+   * @param {string} clientId
+   * @param {string} memberId id from list()
+   * @param {object} [options]
+   * @param {object} [options.headers] see list()
+   */
+  async resend(clientId, memberId, { headers } = {}) {
+    return send(this.sdk, {
+      needs: { clientId, memberId },
+      path: () => at(clientId, 'people', memberId, 'resend'),
+      method: 'POST',
+      headers,
+    });
+  }
+
+  /**
+   * @param {string} clientId
+   * @param {string} memberId id from list()
+   * @param {object} change
+   * @param {'manager'|'oncall'|'viewer'} change.role
+   * @param {object} [options]
+   * @param {object} [options.headers] see list()
+   */
+  async changeRole(clientId, memberId, { role } = {}, { headers } = {}) {
+    return send(this.sdk, {
+      needs: { clientId, memberId, role },
+      path: () => at(clientId, 'people', memberId),
+      method: 'PATCH',
+      body: { role },
+      headers,
+    });
+  }
+
+  /**
+   * Their access to this client ends at once.
+   * @param {string} clientId
+   * @param {string} memberId id from list()
+   * @param {object} [options]
+   * @param {object} [options.headers] see list()
+   */
+  async remove(clientId, memberId, { headers } = {}) {
+    return send(this.sdk, {
+      needs: { clientId, memberId },
+      path: () => at(clientId, 'people', memberId),
+      method: 'DELETE',
+      headers,
+    });
+  }
+}
+
+export class PortalClientHoursService {
+  constructor(sdk) {
+    this.sdk = sdk;
+  }
+
+  /**
+   * Office hours and the days they are closed.
+   * @param {string} clientId serviceProfileId
+   * @param {object} [options]
+   * @param {object} [options.headers] forwarded-host headers
+   * @returns {Promise<{timezone, isSet, windows, closures, version, can,
+   *   holidaySets}>} holidaySets only for who may change the hours
+   */
+  async get(clientId, { headers } = {}) {
+    return send(this.sdk, {
+      needs: { clientId },
+      path: () => at(clientId, 'hours'),
+      method: 'GET',
+      headers,
+    });
+  }
+
+  /**
+   * Replaces all of it. 409 version_conflict when somebody else saved since.
+   * @param {string} clientId
+   * @param {object} hours
+   * @param {string} hours.version from get()
+   * @param {Array<{dayOfWeek, startTime, endTime}>} hours.windows 0 = Sunday
+   * @param {Array<{name, kind, config, partialDay}>} hours.closures
+   * @param {object} [options]
+   * @param {object} [options.headers] see get()
+   */
+  async save(
+    clientId,
+    { version, windows, closures } = {},
+    { headers } = {},
+  ) {
+    return send(this.sdk, {
+      needs: { clientId, version, windows, closures },
+      path: () => at(clientId, 'hours'),
+      method: 'PUT',
+      body: { version, windows, closures },
+      headers,
+    });
+  }
+}
