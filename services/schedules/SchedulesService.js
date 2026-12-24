@@ -70,7 +70,8 @@ export class SchedulesService {
    * schedule's entire set (not a merge/patch of individual rows).
    *
    * @param {string} id
-   * @param {Object} body - name?, timezone?, isAccountDefault?, windows?, closures?
+   * @param {Object} body - name?, timezone?, isAccountDefault?, windows?, closures?,
+   *   version? (from get(): 409 version_conflict when somebody else saved since)
    * @returns {Promise<Object>} Updated schedule
    */
   async update(id, body) {
