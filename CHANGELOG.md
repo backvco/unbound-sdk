@@ -1,6 +1,7 @@
-## Next
+## 4.13.217
 
 - feat: `sdk.serviceProfiles.alertPlan`: `get` and `preview` for the alert plan of a CC Profile. `getSettings` and `updateSettings` carry the account's default as `alertPlan`.
+- feat: `sdk.taskRouter.task.create` sends `from`, `to` and `queueClosedHop`. `queues.setOverflowRules` returns `closedLoops`.
 
 ## 4.13.216
 
