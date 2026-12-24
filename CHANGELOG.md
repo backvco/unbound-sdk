@@ -1,3 +1,7 @@
+## 4.13.229
+
+- docs: `emergencies` in `sdk.calendar.getMyOnCall` and `isContactTold` in the answer of `addShift` and `addChange`. No code changed.
+
 ## 4.13.228
 
 - feat: a client's manager changes the client's on-call schedule in the customer portal: `sdk.portalClients.schedule` (`list`, `get`, `findPeople`, `preview`, `saveTurns`, `addChange`, `removeChange`, `approveCover`, `stopCover`).

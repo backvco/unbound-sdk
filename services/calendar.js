@@ -130,8 +130,11 @@ export class CalendarService {
    *   asked: Array<import('./serviceProfilesOnCall.js').OnCallRequest &
    *   {warnings: string[]}>, off: Array<{scheduleId: string,
    *   roleName: string, timezone: string, level: 'first'|'backup',
-   *   startAt: string, endAt: string|null}>, checkedAt: string}>} endAt null:
-   *   no end in sight. off: their turns during which no one is on call, on
+   *   startAt: string, endAt: string|null}>, emergencies:
+   *   Array<{scheduleId: string, roleName: string, timezone: string,
+   *   startAt: string, endAt: string, isNow: boolean}>, checkedAt: string}>}
+   *   endAt null: no end in sight. emergencies: planned times with no one on
+   *   call where they are the one to contact, for emergencies only. off: their turns during which no one is on call, on
    *   purpose
    */
   async getMyOnCall() {

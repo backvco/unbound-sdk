@@ -261,7 +261,9 @@ export class ServiceProfilesOnCallService {
    *   endAt: string, level?: 'first'|'backup'|'plannedOff', note?: string,
    *   replace?: boolean}} shift - startAt: default now. person: required,
    *   except with plannedOff
-   * @returns {Promise<{scheduleId: string, shiftId: string, version: number}>}
+   * @returns {Promise<{scheduleId: string, shiftId: string, version: number,
+   *   isContactTold?: false}>} isContactTold false: the person for emergencies
+   *   has no portal access for this client, so somebody has to tell them
    */
   async addShift(profileId, scheduleId, shift) {
     return this._request(

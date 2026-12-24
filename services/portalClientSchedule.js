@@ -134,6 +134,8 @@ export class PortalClientScheduleService {
    * With `level: 'plannedOff'` no one is on call then, on purpose. `person` is
    * who to contact in an emergency, without one a message is taken. `note` is
    * for whoever answers the calls, and is only kept for this level.
+   * The answer has `isContactTold: false` when that person cannot sign in here,
+   * so somebody has to tell them.
    * @param {string} clientId
    * @param {string} scheduleId
    * @param {object} change
