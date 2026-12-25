@@ -1,5 +1,6 @@
 import { internalRequest } from '../base.js';
 import { ServiceProfilesAlertPlanService } from './serviceProfilesAlertPlan.js';
+import { ServiceProfilesMessageTypesService } from './serviceProfilesMessageTypes.js';
 import { ServiceProfilesNoteService } from './serviceProfilesNote.js';
 import { ServiceProfilesOnCallService } from './serviceProfilesOnCall.js';
 import { ServiceProfilesPortalPeopleService } from './serviceProfilesPortalPeople.js';
@@ -11,6 +12,7 @@ export class ServiceProfilesService {
   constructor(sdk) {
     this.sdk = sdk;
     this.alertPlan = new ServiceProfilesAlertPlanService(sdk);
+    this.messageTypes = new ServiceProfilesMessageTypesService(sdk);
     this.note = new ServiceProfilesNoteService(sdk);
     this.onCall = new ServiceProfilesOnCallService(sdk);
     this.portal = new ServiceProfilesPortalPeopleService(sdk);
