@@ -85,6 +85,9 @@ export class ScriptsService {
    *   webhookRewords: questions reworded since the published version whose
    *   answers go to another system. In script.questions, {key, type: 'say',
    *   words, showWhen?} are words for the agent to say, not a question
+   *   With paths: `paths: true` on a choice or yesNo question, and `path:
+   *   {question, answer}` on what belongs to one of its answers, also on
+   *   triggers and in script.pathClosings, [{path, words}]
    */
   async get(scriptId, { versionId } = {}) {
     this.sdk.validateParams({ scriptId }, { scriptId: ID });
