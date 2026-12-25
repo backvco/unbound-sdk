@@ -11,12 +11,18 @@ export class ServiceProfilesMessageTypesService {
 
   /**
    * @param {string} profileId
-   * @returns {Promise<{items: Array<Object>}>} the three built-ins first
-   *   (isBuiltIn: true), then shared types, then this client's own. Each:
-   *   { id, typeKey, isBuiltIn, isShared, copiedFromKey, name, whenToUse,
-   *   urgency, goesTo, scheduleId, responses, isActive }
+   * @param {Object} [options]
+   * @param {boolean} [options.withInserts] - for the editor: also
+   *   `extraInserts`, the other task fields a type of this client can fill
+   *   in, each `{ path, label }`. Empty for a medical client
+   * @returns {Promise<{items: Array<Object>, extraInserts?: Array<Object>}>}
+   *   the three built-ins first (isBuiltIn: true), then shared types, then
+   *   this client's own. A shared type the client has its own copy of is
+   *   left out. Each: { id, typeKey, isBuiltIn, isShared, isCopy, name,
+   *   whenToUse, urgency, goesTo, scheduleId, responses, words, ownPlan,
+   *   allowExtraVars, shortAnswers, isActive }
    */
-  async list(profileId) {
+  async list(profileId, { withInserts = false } = {}) {
     this.sdk.validateParams(
       { profileId },
       { profileId: { type: 'string', required: true } },
@@ -25,11 +31,16 @@ export class ServiceProfilesMessageTypesService {
       this.sdk,
       `/serviceProfiles/${profileId}/messageTypes`,
       'GET',
+      withInserts ? { query: { with: 'inserts' } } : {},
     );
   }
 
   /**
-   * A client's own type, or this client's copy of a shared one (options.copyOfId).
+   * A client's own type. With options.copyOfId of a shared type: this
+   * client's own copy of it, which keeps the shared typeKey and is what this
+   * client sends from then on (409 `type_alreadyCopied` when it has one).
+   * A role must be one of this client's own. `allowExtraVars` is refused
+   * for a medical client (400 `type_extraVars_medical`).
    * @param {string} profileId
    * @param {Object} options - { name, whenToUse, urgency, goesTo, scheduleId,
    *   responses: [{label, action, note}], words, allowExtraVars,

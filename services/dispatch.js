@@ -55,14 +55,19 @@ export class DispatchService {
    *   message is meant for the office, which has no address yet.
    *   `routineGoesToOffice`: the client has no on-call role, and a Routine
    *   message still reaches the office
+   *   With `options.typeKey` (a message type of the client): `type`
+   *   `{ typeKey, name, hasRole }` (hasRole: it names the on-call role
+   *   itself), `urgency` as the type and the sender make it, `urgencies` the
+   *   ones the sender may still choose (never lower than the type's), and
+   *   `problem: 'typeGone'` when the type is gone or turned off
    */
-  async preview({ taskId, scheduleId, urgency, text } = {}) {
+  async preview({ taskId, scheduleId, urgency, typeKey, text } = {}) {
     this.sdk.validateParams(
       { taskId },
       { taskId: { type: 'string', required: true } },
     );
     return internalRequest(this.sdk, '/dispatch/preview', 'POST', {
-      body: { taskId, scheduleId, urgency, text },
+      body: { taskId, scheduleId, urgency, typeKey, text },
     });
   }
 
@@ -76,7 +81,9 @@ export class DispatchService {
    * @param {'emergency'|'urgent'|'routine'} [options.urgency]
    * @param {string} [options.typeKey] - a message type's typeKey
    *   (serviceProfiles.messageTypes), or left out for the plain urgency,
-   *   exactly as before this existed
+   *   exactly as before this existed. The type sets the urgency (`urgency`
+   *   can raise it, never lower it), who it goes to, the plan and the words.
+   *   Refused with 409 `dispatch_typeGone` when it is gone or turned off
    * @param {string} [options.text]
    * @param {string} options.key - made once per press of Send
    * @param {Object} [options.script] - `{ sessionId, stepId }` when a script's

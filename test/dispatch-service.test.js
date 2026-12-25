@@ -30,8 +30,12 @@ test('sdk.dispatch calls the on-call message routes', async () => {
   assert.deepEqual(
     calls.map(([path, method, params]) => [method, path, params?.body || params?.query]),
     [
-      ['POST', '/dispatch/preview', message],
-      ['POST', '/dispatch', { ...message, key: 'k1', script: undefined }],
+      ['POST', '/dispatch/preview', { ...message, typeKey: undefined }],
+      [
+        'POST',
+        '/dispatch',
+        { ...message, typeKey: undefined, key: 'k1', script: undefined },
+      ],
       ['GET', '/dispatch', { taskId: 't1' }],
       ['GET', '/dispatch/d1', undefined],
       ['POST', '/dispatch/d1/stop', { reason: 'Fixed' }],
@@ -45,6 +49,7 @@ test('sdk.dispatch calls the on-call message routes', async () => {
           taskId: 't1',
           scheduleId: undefined,
           urgency: undefined,
+          typeKey: undefined,
           text: undefined,
           key: undefined,
           script: { sessionId: 'ws1', stepId: 'm1' },
@@ -72,5 +77,18 @@ test('sdk.dispatch.done records Done for the person who accepted', async () => {
   assert.deepEqual(
     calls.map(([path, method, params]) => [method, path, params.body]),
     [['POST', '/dispatch/d1/done', filled]],
+  );
+});
+
+test('sdk.dispatch sends the message type with the check and with the message', async () => {
+  const { dispatch, calls } = fake();
+  await dispatch.preview({ taskId: 't1', typeKey: 'heat' });
+  await dispatch.send({ taskId: 't1', scheduleId: 's1', typeKey: 'heat', key: 'k1' });
+  assert.deepEqual(
+    calls.map(([path, , params]) => [path, params.body.typeKey]),
+    [
+      ['/dispatch/preview', 'heat'],
+      ['/dispatch', 'heat'],
+    ],
   );
 });
