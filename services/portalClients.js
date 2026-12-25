@@ -4,6 +4,7 @@ import {
   PortalClientPeopleService,
 } from './portalClientArea.js';
 import { PortalClientMessagesService } from './portalClientMessages.js';
+import { PortalClientMessageTypesService } from './portalClientMessageTypes.js';
 import { PortalClientScheduleService } from './portalClientSchedule.js';
 import { PortalClientNoteService } from './portalClientNote.js';
 import {
@@ -29,6 +30,7 @@ export class PortalClientsService {
     this.greeting = new PortalClientGreetingService(sdk);
     this.note = new PortalClientNoteService(sdk);
     this.messages = new PortalClientMessagesService(sdk);
+    this.messageTypes = new PortalClientMessageTypesService(sdk);
   }
 
   /**
