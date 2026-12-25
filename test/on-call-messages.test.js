@@ -55,6 +55,7 @@ test('sdk.portalClients.onCall calls the routes of the On-call area', async () =
       `${base}/messages/d1/answer`,
       {
         answer: 'question',
+        choice: undefined,
         text: 'Why?',
         key: 'k',
         outcome: undefined,

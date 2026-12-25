@@ -97,6 +97,9 @@ export class PortalOnCallService {
    * @param {string} [options.key] - the same key again adds nothing
    * @param {string} [options.outcome] - outcome, note and answers: of Done
    * @param {string} [options.note]
+   * @param {number} [options.choice] - in the place of answer: the `key` of
+   *   one of the message's own answers (`message.responses`). 400
+   *   `dispatch_answer_notOffered` when the message does not have it
    * @param {Object} [options.answers] - `{ [element name]: value }`, several
    *   choices as a list
    * @returns {Promise<Object>} the message. After Done also `isSaved`: false
@@ -107,11 +110,11 @@ export class PortalOnCallService {
    */
   async answer(
     id,
-    { answer, text, key, outcome, note, answers, headers } = {},
+    { answer, choice, text, key, outcome, note, answers, headers } = {},
   ) {
     return this._call('POST', this._path('messages', id, '/answer'), {
       headers,
-      body: { answer, text, key, outcome, note, answers },
+      body: { answer, choice, text, key, outcome, note, answers },
     });
   }
 

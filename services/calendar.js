@@ -306,7 +306,10 @@ export class CalendarService {
    * @param {string} id
    * @param {{answer: 'accept'|'decline'|'question'|'done', text?: string,
    *   key?: string, outcome?: string, note?: string, answers?: Object}} answer
-   *   text and key: of the question. outcome, note and answers: of Done
+   *   text and key: of the question. outcome, note and answers: of Done.
+   *   choice: in the place of answer, the `key` of one of the message's own
+   *   answers (`message.responses`, null when it has the three of always).
+   *   400 `dispatch_answer_notOffered` when the message does not have it
    * @returns {Promise<Object>} the message. After Done also `isSaved`: false
    *   when it was done already with something else. 400 with `body.field` when
    *   a part of Done does not fit, 409 `dispatch_already_<state>` when it is
@@ -314,10 +317,10 @@ export class CalendarService {
    */
   async answerOnCallMessage(
     id,
-    { answer, text, key, outcome, note, answers } = {},
+    { answer, choice, text, key, outcome, note, answers } = {},
   ) {
     return internalRequest(this.sdk, `${this._messagePath(id)}/answer`, 'POST', {
-      body: { answer, text, key, outcome, note, answers },
+      body: { answer, choice, text, key, outcome, note, answers },
     });
   }
 
