@@ -83,7 +83,8 @@ export class ScriptsService {
    *   for one made in the workflow builder. lastChange and review: only of a
    *   draft, who changed it last and what a client asked or was told.
    *   webhookRewords: questions reworded since the published version whose
-   *   answers go to another system
+   *   answers go to another system. In script.questions, {key, type: 'say',
+   *   words, showWhen?} are words for the agent to say, not a question
    */
   async get(scriptId, { versionId } = {}) {
     this.sdk.validateParams({ scriptId }, { scriptId: ID });

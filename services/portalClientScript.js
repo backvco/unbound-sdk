@@ -25,6 +25,8 @@ export class PortalClientScriptService {
    *   lastChange?: {by, isClient, at}|null, review?: {status:
    *   'asked'|'sentBack', by, isClient, at, reviewNote?, reviewReason?}|null,
    *   isStaffChanging?: boolean, rewords?: Array<{before, after}>}>}
+   *   In questions, {key, type: 'say', words, isUsed} are words agents say
+   *   between the questions: only the words and their place can change.
    *   isUsed: something else goes by it, so it cannot be removed. What does is
    *   not said. by is '' for the customer's staff. isStaffChanging: the draft
    *   holds changes of theirs that are not shown, so only they can publish it.
@@ -48,7 +50,8 @@ export class PortalClientScriptService {
    * @param {{versionId: string, rev: number}} change.base from get()
    * @param {object} change.script { opening, closing, closingFor, questions:
    *   [{key, label, required, options: [{value, label}]}] }. Without key: a new
-   *   question, with one of newTypes as its type. Without value: a new choice
+   *   question, with one of newTypes as its type. Without value: a new choice.
+   *   For words between the questions: {key, words}
    * @param {object} [options]
    * @param {object} [options.headers] see get()
    * @returns {Promise<object>} as get()
