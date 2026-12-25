@@ -10,7 +10,7 @@ export class ServiceProfilesNoteService {
   /**
    * @param {string} profileId
    * @returns {Promise<{agentNote: {text, until, untilWall, untilText, by,
-   *   isClient, at}|null, version?: string, startsWith?: string,
+   *   isClient, at, atText}|null, version?: string, startsWith?: string,
    *   timezoneName?: string, maxLength?: number}>} agentNote: null when there
    *   is none or it has ended. by: the name of who set it. The rest only for
    *   who may change it. untilWall and startsWith, the end a new note starts

@@ -13,7 +13,7 @@ export class PortalClientNoteService {
    * @param {object} [options]
    * @param {object} [options.headers] forwarded-host headers
    * @returns {Promise<{agentNote: {text, until, untilWall, untilText, by,
-   *   isClient, at}|null, can, version?: string, startsWith?: string,
+   *   isClient, at, atText}|null, can, version?: string, startsWith?: string,
    *   timezoneName?: string, maxLength?: number}>} as
    *   sdk.serviceProfiles.note.get(). by is '' for the customer's staff.
    *   `can.change` is 'atOnce' for who may change it
