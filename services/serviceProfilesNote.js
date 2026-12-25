@@ -31,8 +31,9 @@ export class ServiceProfilesNoteService {
 
   /**
    * Agents get it with the next call. Needs the permission
-   * `admin:serviceprofile:manage`. 409 version_conflict when the note changed
-   * since, 400 note_invalid with what is wrong as its message.
+   * `serviceprofile:note:manage` or `admin:serviceprofile:manage`. 409
+   * version_conflict when the note changed since, 400 note_invalid with what
+   * is wrong as its message.
    * @param {string} profileId
    * @param {object} change
    * @param {string} change.version - from get()
