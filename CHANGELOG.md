@@ -1,3 +1,7 @@
+## 4.13.236
+
+- feat: the note for the agents who answer, which ends by itself: `sdk.serviceProfiles.note` and `sdk.portalClients.note` (`get`, `save`).
+
 ## 4.13.235
 
 - feat: a client's manager publishes its own changes: `sdk.portalClients.script.publish` and `sdk.portalClients.greeting.publish`. `script.get` returns `isStaffChanging` and `rewords`.
