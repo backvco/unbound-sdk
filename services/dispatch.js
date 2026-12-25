@@ -74,6 +74,9 @@ export class DispatchService {
    * @param {string} [options.scheduleId] - the on-call role. Not needed for
    *   a message that goes to the office (`preview().goesTo === 'office'`)
    * @param {'emergency'|'urgent'|'routine'} [options.urgency]
+   * @param {string} [options.typeKey] - a message type's typeKey
+   *   (serviceProfiles.messageTypes), or left out for the plain urgency,
+   *   exactly as before this existed
    * @param {string} [options.text]
    * @param {string} options.key - made once per press of Send
    * @param {Object} [options.script] - `{ sessionId, stepId }` when a script's
@@ -89,7 +92,7 @@ export class DispatchService {
    *   `office_not_sent`. Nothing was sent then. A message to the office that
    *   waits for its time comes back with `held: true`
    */
-  async send({ taskId, scheduleId, urgency, text, key, script } = {}) {
+  async send({ taskId, scheduleId, urgency, typeKey, text, key, script } = {}) {
     this.sdk.validateParams(
       { taskId, scheduleId, key },
       {
@@ -99,7 +102,7 @@ export class DispatchService {
       },
     );
     return internalRequest(this.sdk, '/dispatch', 'POST', {
-      body: { taskId, scheduleId, urgency, text, key, script },
+      body: { taskId, scheduleId, urgency, typeKey, text, key, script },
     });
   }
 
