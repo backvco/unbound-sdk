@@ -10,7 +10,8 @@ export const statusMethods = {
       },
     );
 
-    const result = await internalRequest(this.sdk,
+    const result = await internalRequest(
+      this.sdk,
       `/phoneNumbers/${id}/status/check`,
       'POST',
       {},
