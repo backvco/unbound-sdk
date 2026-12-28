@@ -2,6 +2,7 @@ import { searchMethods } from './search.js';
 import { orderMethods } from './order.js';
 import { updateMethods } from './update.js';
 import { cnamMethods } from './cnam.js';
+import { statusMethods } from './status.js';
 import { portingOrderMethods } from './porting-orders.js';
 import { portingActivityMethods } from './porting-activity.js';
 import { PhoneNumberCarrierService } from './carrier.js';
@@ -20,6 +21,7 @@ Object.assign(
   orderMethods,
   updateMethods,
   cnamMethods,
+  statusMethods,
   portingOrderMethods,
   portingActivityMethods,
 );
