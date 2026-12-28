@@ -16,6 +16,7 @@
 import { handleUnauthorized } from './lib/refreshInterceptor.js';
 
 const requestBySdk = new WeakMap();
+const KEEPALIVE_BYTES = 60 * 1024;
 const SDK_REQUEST = Symbol.for('unbound.sdk.request');
 
 /**
@@ -26,7 +27,8 @@ const SDK_REQUEST = Symbol.for('unbound.sdk.request');
  * @param {object} sdk
  * @param {string} endpoint
  * @param {string} method
- * @param {object} [params]
+ * @param {object} [params] `keepalive: true` with `httpOnly: true`: a browser
+ *   finishes the request when the tab is closed right after it started
  * @param {boolean} [forceFetch] Skip optional transports (HTTP only).
  *   Use for file upload/download.
  */
@@ -508,6 +510,17 @@ export class BaseSDK {
       } else {
         options.body = JSON.stringify(body);
       }
+    }
+
+    // The browser finishes such a request when the tab is closed right after
+    // it started. It refuses one that carries more than 64 KB.
+    if (
+      params.keepalive === true &&
+      this.environment === 'browser' &&
+      (typeof options.body !== 'string' ||
+        new TextEncoder().encode(options.body).length <= KEEPALIVE_BYTES)
+    ) {
+      options.keepalive = true;
     }
 
     const response = await fetch(url, options);

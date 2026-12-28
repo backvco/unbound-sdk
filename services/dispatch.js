@@ -41,6 +41,8 @@ export class DispatchService {
    * @param {'emergency'|'urgent'|'routine'} [options.urgency] - without one,
    *   the urgency of the task, or urgent
    * @param {string} [options.text]
+   * @param {Object} [options.script] - as for `send`. The on-call role, the
+   *   type and the answers are then the script's own
    * @returns {Promise<Object>} `{ offered: false, reason }` when the task has
    *   no client or the client no on-call role. Else `{ offered: true, client,
    *   urgency, urgencies, roles, scheduleId, state, target, passedOver,
@@ -61,13 +63,27 @@ export class DispatchService {
    *   ones the sender may still choose (never lower than the type's), and
    *   `problem: 'typeGone'` when the type is gone or turned off
    */
-  async preview({ taskId, scheduleId, urgency, typeKey, text } = {}) {
+  async preview({
+    taskId,
+    scheduleId,
+    urgency,
+    typeKey,
+    text,
+    script,
+  } = {}) {
     this.sdk.validateParams(
       { taskId },
       { taskId: { type: 'string', required: true } },
     );
     return internalRequest(this.sdk, '/dispatch/preview', 'POST', {
-      body: { taskId, scheduleId, urgency, typeKey, text },
+      body: {
+        taskId,
+        scheduleId,
+        urgency,
+        typeKey,
+        text,
+        ...(script ? { script } : {}),
+      },
     });
   }
 
@@ -90,7 +106,13 @@ export class DispatchService {
    *   "Message on-call" step asked for it. The on-call role, the answers and
    *   the key are then the script's own: `scheduleId` and `key` are not
    *   needed, and one script session sends one message however often it is
-   *   pressed
+   *   pressed. From the script page itself, before Continue:
+   *   `{ sessionId, pageId, item, variables }`, where `item` is the message on
+   *   that page and `variables` the answers on the screen. Sent over plain
+   *   HTTP, so that it still arrives when the tab is closed right after.
+   *   Refused with 400 `script_answersMissing` (with `field`) while an answer
+   *   above it is missing or wrong, and 409 `script_notHere` when the answers
+   *   hide it
    * @returns {Promise<Object>} the message, with `reached` (false: every way
    *   failed, the message is open and nobody was told) and `isRepeat`. Refused
    *   with 409 `{ code: 'dispatch_<why>' }`, `dispatch_alreadyOpen` (with
@@ -110,6 +132,7 @@ export class DispatchService {
     );
     return internalRequest(this.sdk, '/dispatch', 'POST', {
       body: { taskId, scheduleId, urgency, typeKey, text, key, script },
+      ...(script?.item ? { httpOnly: true, keepalive: true } : {}),
     });
   }
 
