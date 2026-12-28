@@ -910,6 +910,16 @@ export class TaskService {
    *   | 'accepted', person, sentAt, acceptedAt, isWaitingForDone }).
    *   Finishing a contact that is still worked never needs it: the task then
    *   goes on waiting for on-call (status 'dispatching').
+   * @param {boolean} [options.asksNotSent] - This screen can ask about a
+   *   message to on-call that the script of the task did not send yet. Such a
+   *   close is then refused with status 409 and body.code
+   *   'on_call_message_not_sent'; body.conflicts lists them ({ id,
+   *   state: 'notSent', urgency, typeName, goesTo, person, problem,
+   *   answerFirst, isWhenFinished, script }). confirmOnCallClose completes the
+   *   task without sending them
+   * @param {Object} [options.scriptOnScreen] - The script page that is open:
+   *   { sessionId, pageId, variables, typed }. typed: the names of the
+   *   questions the agent answered
    * @returns {Promise<Object>} Object containing the task ID and new status
    * @returns {string} result.taskId - The task ID that was completed
    * @returns {string} result.status - The new status ('completed')
@@ -925,14 +935,28 @@ export class TaskService {
    * console.log(result.taskId); // "task456"
    */
   async complete(options = {}) {
-    const { taskId, completedReason, confirmOnCallClose } = options;
+    const {
+      taskId,
+      completedReason,
+      confirmOnCallClose,
+      asksNotSent,
+      scriptOnScreen,
+    } = options;
 
     this.sdk.validateParams(
-      { taskId, completedReason, confirmOnCallClose },
+      {
+        taskId,
+        completedReason,
+        confirmOnCallClose,
+        asksNotSent,
+        scriptOnScreen,
+      },
       {
         taskId: { type: 'string', required: true },
         completedReason: { type: 'string', required: false },
         confirmOnCallClose: { type: 'boolean', required: false },
+        asksNotSent: { type: 'boolean', required: false },
+        scriptOnScreen: { type: 'object', required: false },
       },
     );
 
@@ -948,6 +972,11 @@ export class TaskService {
 
     if (confirmOnCallClose === true) {
       params.body.confirmOnCallClose = true;
+    }
+
+    if (asksNotSent === true) {
+      params.body.asksNotSent = true;
+      if (scriptOnScreen) params.body.scriptOnScreen = scriptOnScreen;
     }
 
     const result = await internalRequest(this.sdk, 

@@ -32,4 +32,36 @@ describe('TaskService.complete', () => {
     });
     assert.deepEqual(calls[2].params.body, { taskId: 'task-1' });
   });
+
+  test('says that it can ask about a message that was not sent', async () => {
+    const { fakeSdk, calls } = buildFakeSdk();
+    const service = new TaskService(fakeSdk);
+    const scriptOnScreen = {
+      sessionId: 's1',
+      pageId: 'p1',
+      variables: { q1: 'yes' },
+      typed: ['q1'],
+    };
+    await service.complete({
+      taskId: 'task-1',
+      asksNotSent: true,
+      scriptOnScreen,
+    });
+    await service.complete({
+      taskId: 'task-1',
+      asksNotSent: true,
+      scriptOnScreen: null,
+    });
+    await service.complete({ taskId: 'task-1', scriptOnScreen });
+    assert.deepEqual(calls[0].params.body, {
+      taskId: 'task-1',
+      asksNotSent: true,
+      scriptOnScreen,
+    });
+    assert.deepEqual(calls[1].params.body, {
+      taskId: 'task-1',
+      asksNotSent: true,
+    });
+    assert.deepEqual(calls[2].params.body, { taskId: 'task-1' });
+  });
 });
