@@ -13,9 +13,11 @@ export class ServiceProfilesPortalPeopleService {
    * Who has portal access to this client, and their status.
    * @param {string} serviceProfileId
    * @returns {Promise<{items: Array<{id, peopleId, name, email, role,
-   *   status, portalId, loginStatus, invitedAt, lastSeenAt}>,
-   *   portals: Array<{id, name, hostedDomain}>}>} portals: the ones that show
-   *   this client
+   *   groupId?, groupName?, status, portalId, loginStatus, invitedAt,
+   *   lastSeenAt}>, portals: Array<{id, name, hostedDomain}>,
+   *   groups: Array<{role, groupId?, name, rights}>}>} portals: the ones that
+   *   show this client. groups: the permission groups somebody can be given.
+   *   role is 'custom' for one the account made, which has a groupId
    */
   async listMembers(serviceProfileId) {
     this.sdk.validateParams(
@@ -41,10 +43,11 @@ export class ServiceProfilesPortalPeopleService {
    * @returns {Promise<{clientName: string,
    *   portals: Array<{id, name, hostedDomain}>,
    *   can: {invite: boolean, remove: boolean},
-   *   people: Array<{id, name, access: {role, status}|null,
+   *   people: Array<{id, name, access: {role, status, groupName?, isOnCall?}|null,
    *   teams: Array<{scheduleId, name}>, canInvite: boolean,
    *   email?: string|null}>}>} email: where the invite would go, only with
-   *   canInvite. null: the contact has none
+   *   canInvite. null: the contact has none. access.isOnCall: for a group the
+   *   account made, whether it opens on-call messages
    */
   async listOnCallAccess(serviceProfileId, { peopleIds } = {}) {
     this.sdk.validateParams(
@@ -69,14 +72,16 @@ export class ServiceProfilesPortalPeopleService {
    * @param {string} serviceProfileId
    * @param {Object} params
    * @param {string} params.peopleId
-   * @param {'manager'|'oncall'|'viewer'} params.role
+   * @param {'manager'|'oncall'|'viewer'} [params.role] a built-in group
+   * @param {string} [params.groupId] or a permission group of the account,
+   *   from listMembers(). One of the two is needed
    * @param {string} [params.portalId] needed when several portals show this
    *   client (error code `choose_portal`)
    * @returns {Promise<{id, peopleId, role, status, portalId, emailSent}>}
    */
-  async invite(serviceProfileId, { peopleId, role, portalId }) {
+  async invite(serviceProfileId, { peopleId, role, groupId, portalId }) {
     this.sdk.validateParams(
-      { serviceProfileId, peopleId, role, portalId },
+      { serviceProfileId, peopleId, role: groupId || role, portalId },
       {
         serviceProfileId: { type: 'string', required: true },
         peopleId: { type: 'string', required: true },
@@ -88,7 +93,13 @@ export class ServiceProfilesPortalPeopleService {
       this.sdk,
       `/serviceProfiles/${serviceProfileId}/portal-people`,
       'POST',
-      { body: { peopleId, role, ...(portalId ? { portalId } : {}) } },
+      {
+        body: {
+          peopleId,
+          ...(groupId ? { groupId } : { role }),
+          ...(portalId ? { portalId } : {}),
+        },
+      },
     );
   }
 
@@ -114,6 +125,32 @@ export class ServiceProfilesPortalPeopleService {
       `/serviceProfiles/${serviceProfileId}/portal-people/${peopleId}/resend`,
       'POST',
       { body: portalId ? { portalId } : {} },
+    );
+  }
+
+  /**
+   * Another permission group for this person. Counts at once, and no email
+   * goes out.
+   * @param {string} serviceProfileId
+   * @param {string} peopleId
+   * @param {{role?: string, groupId?: string}} group - a built-in group by
+   *   role, or one of the account by groupId
+   * @returns {Promise<{peopleId, role, groupId?, groupName}>}
+   */
+  async changeGroup(serviceProfileId, peopleId, { role, groupId } = {}) {
+    this.sdk.validateParams(
+      { serviceProfileId, peopleId, group: groupId || role },
+      {
+        serviceProfileId: { type: 'string', required: true },
+        peopleId: { type: 'string', required: true },
+        group: { type: 'string', required: true },
+      },
+    );
+    return internalRequest(
+      this.sdk,
+      `/serviceProfiles/${serviceProfileId}/portal-people/${peopleId}`,
+      'PATCH',
+      { body: groupId ? { groupId } : { role } },
     );
   }
 

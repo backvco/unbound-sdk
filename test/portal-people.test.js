@@ -82,3 +82,49 @@ test('who is on call and their access: the ones to add go in the address', async
   );
   await assert.rejects(portal.listOnCallAccess());
 });
+
+test('permission groups: the list of the account, and giving one', async () => {
+  const { sdk, calls } = sdkWithCalls();
+  const { permissionGroups } = sdk.portals;
+  const rights = { scripts: 'view' };
+  await permissionGroups.list();
+  await permissionGroups.create({ name: 'Office', rights });
+  await permissionGroups.update('g1', { name: 'Office', rights, version: 2 });
+  await permissionGroups.delete('g1');
+  await permissionGroups.delete('g1', { moveTo: { role: 'viewer' } });
+  await permissionGroups.history('g1');
+  const { portal } = sdk.serviceProfiles;
+  await portal.invite('363a', { peopleId: 'sam', groupId: 'g1' });
+  await portal.changeGroup('363a', 'sam', { groupId: 'g1' });
+  await portal.changeGroup('363a', 'sam', { role: 'viewer' });
+  assert.deepEqual(
+    calls.map((c) => [c.method, c.endpoint, c.body]),
+    [
+      ['GET', '/portals/permission-groups', undefined],
+      ['POST', '/portals/permission-groups', { name: 'Office', rights }],
+      ['PUT', '/portals/permission-groups/g1', { name: 'Office', rights, version: 2 }],
+      ['DELETE', '/portals/permission-groups/g1', {}],
+      ['DELETE', '/portals/permission-groups/g1', { moveTo: { role: 'viewer' } }],
+      ['GET', '/portals/permission-groups/g1/history', undefined],
+      ['POST', '/serviceProfiles/363a/portal-people', { peopleId: 'sam', groupId: 'g1' }],
+      ['PATCH', '/serviceProfiles/363a/portal-people/sam', { groupId: 'g1' }],
+      ['PATCH', '/serviceProfiles/363a/portal-people/sam', { role: 'viewer' }],
+    ],
+  );
+  await assert.rejects(permissionGroups.update('g1', { name: 'x', rights }), /version/);
+  await assert.rejects(portal.changeGroup('363a', 'sam', {}), /group/);
+});
+
+test('portalClients.people: a group by id, or a built-in one by role', async () => {
+  const { sdk, calls } = sdkWithCalls('visitor');
+  const { people } = sdk.portalClients;
+  const who = { firstName: 'A', lastName: 'B', email: 'a@b.co' };
+  await people.invite('c1', { ...who, groupId: 'g1' });
+  await people.changeRole('c1', 'm1', { groupId: 'g1' });
+  await people.changeRole('c1', 'm1', { role: 'viewer' });
+  assert.deepEqual(
+    calls.map((c) => c.body),
+    [{ ...who, groupId: 'g1' }, { groupId: 'g1' }, { role: 'viewer' }],
+  );
+  await assert.rejects(people.changeRole('c1', 'm1', {}), /role/);
+});

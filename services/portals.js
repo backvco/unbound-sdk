@@ -1,7 +1,9 @@
 import { internalRequest } from "../base.js";
+import { PortalPermissionGroupsService } from "./portalPermissionGroups.js";
 export class PortalsService {
   constructor(sdk) {
     this.sdk = sdk;
+    this.permissionGroups = new PortalPermissionGroupsService(sdk);
   }
 
   /**

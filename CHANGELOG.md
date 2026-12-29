@@ -1,3 +1,9 @@
+## 4.13.246
+
+- feat: permission groups for the people of clients in the customer portal: `sdk.portals.permissionGroups` (`list`, `create`, `update`, `delete`, `history`).
+- feat: `sdk.serviceProfiles.portal.changeGroup`, and `groupId` in `invite` there. `listMembers` returns `groups`.
+- feat: `groupId` in `sdk.portalClients.people.invite` and `changeRole`. `list` returns `groups`, `groupName` and `canChange`.
+
 ## 4.13.245
 
 - feat: the contacts on the on-call teams of a CC Profile with their portal access: `sdk.serviceProfiles.portal.listOnCallAccess`.

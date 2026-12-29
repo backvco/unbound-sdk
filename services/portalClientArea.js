@@ -39,9 +39,12 @@ export class PortalClientPeopleService {
    * @param {string} clientId serviceProfileId
    * @param {object} [options]
    * @param {object} [options.headers] forwarded-host headers
-   * @returns {Promise<{items: Array<{id, name, email, role, status, invitedAt,
-   *   lastSeenAt, isYou, isOnCall, needsReview, reach}>, can: object}>} reach:
-   *   { canCall, canText, canEmail } for who can be on call, else null
+   * @returns {Promise<{items: Array<{id, name, email, role, groupId?,
+   *   groupName, canChange, status, invitedAt, lastSeenAt, isYou, isOnCall,
+   *   needsReview, reach}>, can: object, groups: Array<{role, groupId?, name,
+   *   rights}>}>} groups: the ones this person may give, with what they come to
+   *   at this client. canChange: not themselves, and not somebody who may do
+   *   more. reach: { canCall, canText, canEmail } for who can be on call, else null
    */
   async list(clientId, { headers } = {}) {
     return send(this.sdk, {
@@ -58,7 +61,8 @@ export class PortalClientPeopleService {
    * @param {string} person.firstName
    * @param {string} person.lastName
    * @param {string} person.email
-   * @param {'manager'|'oncall'|'viewer'} person.role
+   * @param {'manager'|'oncall'|'viewer'} [person.role] - a built-in group
+   * @param {string} [person.groupId] - or another one, from list()
    * @param {string} [person.phone] - to reach them while on call. Somebody who
    *   has a number already keeps it
    * @param {object} [options]
@@ -67,14 +71,20 @@ export class PortalClientPeopleService {
    */
   async invite(
     clientId,
-    { firstName, lastName, email, role, phone } = {},
+    { firstName, lastName, email, role, groupId, phone } = {},
     { headers } = {},
   ) {
     return send(this.sdk, {
-      needs: { clientId, firstName, lastName, email, role },
+      needs: { clientId, firstName, lastName, email, role: groupId || role },
       path: () => at(clientId, 'people'),
       method: 'POST',
-      body: { firstName, lastName, email, role, ...(phone ? { phone } : {}) },
+      body: {
+        firstName,
+        lastName,
+        email,
+        ...(groupId ? { groupId } : { role }),
+        ...(phone ? { phone } : {}),
+      },
       headers,
     });
   }
@@ -99,16 +109,22 @@ export class PortalClientPeopleService {
    * @param {string} clientId
    * @param {string} memberId id from list()
    * @param {object} change
-   * @param {'manager'|'oncall'|'viewer'} change.role
+   * @param {'manager'|'oncall'|'viewer'} [change.role] - a built-in group
+   * @param {string} [change.groupId] - or another one, from list()
    * @param {object} [options]
    * @param {object} [options.headers] see list()
    */
-  async changeRole(clientId, memberId, { role } = {}, { headers } = {}) {
+  async changeRole(
+    clientId,
+    memberId,
+    { role, groupId } = {},
+    { headers } = {},
+  ) {
     return send(this.sdk, {
-      needs: { clientId, memberId, role },
+      needs: { clientId, memberId, role: groupId || role },
       path: () => at(clientId, 'people', memberId),
       method: 'PATCH',
-      body: { role },
+      body: groupId ? { groupId } : { role },
       headers,
     });
   }
