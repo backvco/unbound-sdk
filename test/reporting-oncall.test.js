@@ -40,3 +40,17 @@ test('onCallRows GETs /reporting/onCall/rows and leaves empty filters out', asyn
     '/reporting/onCall/rows?kind=returns&only=taken&from=2026-12-01&to=2026-12-02&userId=u1&limit=50',
   );
 });
+
+test('onCallHours and its turns GET with the days, the client and the person', async () => {
+  const { fakeSdk, calls } = buildFakeSdk();
+  const reporting = new ReportingService(fakeSdk);
+  await reporting.onCallHours({ ...range, serviceProfileId: 'p1', scheduleId: '' });
+  await reporting.onCallHoursTurns({ ...range, personType: 'user', personId: 'u1' });
+  assert.deepEqual(
+    calls.map(({ endpoint }) => endpoint),
+    [
+      '/reporting/onCallHours?from=2026-12-01&to=2026-12-02&serviceProfileId=p1',
+      '/reporting/onCallHours/turns?from=2026-12-01&to=2026-12-02&personType=user&personId=u1',
+    ],
+  );
+});

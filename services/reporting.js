@@ -251,6 +251,60 @@ export class ReportingService {
   }
 
   /**
+   * On-call hours per person, worked out from the schedule. Needs
+   * reporting:read. Only roles and clients the caller can see count.
+   * @param {Object} params
+   * @param {string} params.from - the first day, '2026-12-01', in the timezone of each role
+   * @param {string} params.to - the last day, that day included. Up to a year
+   * @param {string} [params.serviceProfileId] - one client
+   * @param {string} [params.scheduleId] - one role
+   * @returns {Promise<Object>} { from, to, people: [{ personType, personId, name, hasLeft, onCallMs, backupMs, nights, weekendMs, turns }], clients: [{ id, name }], roles: [{ id, name, clientIds }] }.
+   *   onCallMs: as first. backupMs: as backup while not first anywhere. An hour in two roles counts once.
+   *   nights: times first on call at 3 AM. weekendMs: as first on Saturday and Sunday. turns: as first or as backup.
+   *   clients and roles: everything to filter by, whatever the filter is now
+   * @example
+   * await sdk.reporting.onCallHours({ from: '2026-12-01', to: '2026-12-31' });
+   */
+  async onCallHours({ from, to, serviceProfileId, scheduleId } = {}) {
+    this.sdk.validateParams(
+      { from, to },
+      { from: { type: 'string', required: true }, to: { type: 'string', required: true } },
+    );
+    return internalRequest(
+      this.sdk,
+      `/reporting/onCallHours${queryString({ from, to, serviceProfileId, scheduleId })}`,
+      'GET',
+    );
+  }
+
+  /**
+   * The turns behind one person's on-call hours, the first one first.
+   * @param {Object} params - from, to, serviceProfileId, scheduleId as in onCallHours, and the person:
+   * @param {'user'|'contact'} params.personType
+   * @param {string} params.personId
+   * @returns {Promise<Object>} { turns: [{ roleName, clients: [name], level, startAt, endAt, timezone, onCallMs, isChange }] }.
+   *   onCallMs: less than the turn is long when a role only covers the time an office is closed
+   * @example
+   * await sdk.reporting.onCallHoursTurns({ from, to, personType: 'user', personId });
+   */
+  async onCallHoursTurns({ from, to, serviceProfileId, scheduleId, personType, personId } = {}) {
+    this.sdk.validateParams(
+      { from, to, personType, personId },
+      {
+        from: { type: 'string', required: true },
+        to: { type: 'string', required: true },
+        personType: { type: 'string', required: true },
+        personId: { type: 'string', required: true },
+      },
+    );
+    return internalRequest(
+      this.sdk,
+      `/reporting/onCallHours/turns${queryString({ from, to, serviceProfileId, scheduleId, personType, personId })}`,
+      'GET',
+    );
+  }
+
+  /**
    * A1b #11: idle-seat snapshot (userLicenses joined to last-activity
    * signals) -- gated on the EXISTING admin:license:manage scope, no new
    * scope (security.md §B.1).
