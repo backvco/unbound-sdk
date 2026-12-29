@@ -63,4 +63,57 @@ export class ServiceProfilesAlertPlanService {
       { body: { alertPlan, level } },
     );
   }
+
+  /**
+   * The numbers the on-call alerts (texts and automatic calls) of this CC
+   * Profile can come from: the active numbers of the account. The choice is
+   * saved in the plan as `fromNumberId`. Left out, the client's own number is
+   * used. get() says what is used now in `from`: `{ chosen, text, call,
+   * chosenEmail, email, warnings }`. Needs `admin:serviceprofile:manage`.
+   * @param {string} profileId
+   * @param {Object} [options]
+   * @param {string} [options.search] - part of a number or of its name
+   * @param {number} [options.limit] - 100, at most 200
+   * @returns {Promise<{items: Array<{id: string, phoneNumber: string,
+   *   name: string|null, canText: boolean, usedBy: 'thisClient'|'client'|
+   *   'anotherClient'|null, clientName?: string}>, hasMore: boolean}>}
+   */
+  async numbers(profileId, options = {}) {
+    this.sdk.validateParams(
+      { profileId },
+      { profileId: { type: 'string', required: true } },
+    );
+    return internalRequest(
+      this.sdk,
+      `/serviceProfiles/${profileId}/alertPlan/numbers`,
+      'GET',
+      { query: options },
+    );
+  }
+
+  /**
+   * The addresses the on-call emails of this CC Profile can come from: the
+   * verified addresses of the account and its team mailboxes on a verified
+   * domain. The choice is saved in the plan as `fromEmail: { kind, id }`.
+   * Left out, the client's own mailbox is used, else the account's address.
+   * Needs `admin:serviceprofile:manage`.
+   * @param {string} profileId
+   * @param {Object} [options]
+   * @param {string} [options.search] - part of an address or mailbox name
+   * @returns {Promise<{items: Array<{kind: 'address'|'mailbox', id: string,
+   *   address: string, name: string|null, usedBy: 'thisClient'|'client'|
+   *   'anotherClient'|null, clientName?: string}>, hasMore: boolean}>}
+   */
+  async addresses(profileId, options = {}) {
+    this.sdk.validateParams(
+      { profileId },
+      { profileId: { type: 'string', required: true } },
+    );
+    return internalRequest(
+      this.sdk,
+      `/serviceProfiles/${profileId}/alertPlan/addresses`,
+      'GET',
+      { query: options },
+    );
+  }
 }

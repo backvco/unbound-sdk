@@ -1,3 +1,7 @@
+## 4.13.244
+
+- feat: the numbers and addresses the on-call alerts of a CC Profile can come from: `sdk.serviceProfiles.alertPlan.numbers` and `addresses`.
+
 ## 4.13.243
 
 - feat: every open on-call message the caller may see: `sdk.dispatch.listOpen`.
