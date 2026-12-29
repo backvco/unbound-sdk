@@ -1,3 +1,7 @@
+## 4.13.243
+
+- feat: every open on-call message the caller may see: `sdk.dispatch.listOpen`.
+
 ## 4.13.242
 
 - feat: on-call schedule files: `sdk.serviceProfiles.onCall.files.makePdf`, `checkImport` and `importShifts`.

@@ -92,3 +92,9 @@ test('sdk.dispatch sends the message type with the check and with the message', 
     ],
   );
 });
+
+test('sdk.dispatch.listOpen reads the open messages of the account', async () => {
+  const { dispatch, calls } = fake();
+  await dispatch.listOpen();
+  assert.deepEqual(calls, [['/dispatch/open', 'GET', {}]]);
+});

@@ -191,6 +191,29 @@ export class DispatchService {
   }
 
   /**
+   * Every open on-call message of the account that the caller may see (the
+   * CC Profiles they can read): nobody accepted yet, or accepted and still
+   * waiting for Done. For a list such as the On-call view of the Tasks page.
+   * What needs a person comes first, then by urgency, then the oldest;
+   * messages that only wait for the client's office come last.
+   * @returns {Promise<{items: Array<Object>, hasMore: boolean, limit: number,
+   *   needsSomeone: number}>} `hasMore`: more are open than `limit`.
+   *   `needsSomeone`: how many items have `needs`. An item is
+   *   `{ id, rev, taskId, engagementSessionId, client: { id, name }, urgency,
+   *   typeName, state: 'active' | 'accepted', goesTo, office: null |
+   *   { hold, sendsAt }, sentBy, sentAt, waitingFor, waitingLevel, accepted:
+   *   null | { by, at, via }, done, next: null | { at, what }, returned,
+   *   problems, needs, task: null | { id, subject, type, status, queueId,
+   *   workerId } }`. `needs` is null, or why a person has to look: question
+   *   (the person on call asked one), nobodyReached, notSent or
+   *   remindersOver. People are `{ type, id, name }`. Never a number, an
+   *   address or the words of a message
+   */
+  async listOpen() {
+    return internalRequest(this.sdk, '/dispatch/open', 'GET');
+  }
+
+  /**
    * @param {string} id
    * @returns {Promise<Object>} the message
    */
