@@ -1,4 +1,5 @@
 import { internalRequest } from "../base.js";
+import { ServiceProfilesOnCallFilesService } from "./serviceProfilesOnCallFiles.js";
 
 /**
  * @typedef {Object} OnCallPerson
@@ -80,6 +81,7 @@ import { internalRequest } from "../base.js";
 export class ServiceProfilesOnCallService {
   constructor(sdk) {
     this.sdk = sdk;
+    this.files = new ServiceProfilesOnCallFilesService(sdk);
   }
 
   _request(ids, path, method, params) {
