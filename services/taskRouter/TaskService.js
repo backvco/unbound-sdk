@@ -887,10 +887,87 @@ export class TaskService {
       params.body.extend = extend;
     }
 
-    const result = await internalRequest(this.sdk, 
+    const result = await internalRequest(this.sdk,
       '/taskRouter/tasks/wrapUp/extend',
       'PUT',
       params,
+    );
+    return result;
+  }
+
+  /**
+   * Reconnect call the customer on a wrapUp phone task (call-ends-then-call-
+   * back-plan). The ONLY way a task may move from 'wrapUp' back to
+   * 'connected' -- refused while the worker has any other live call or
+   * pending offer. Dial the returned number with the usual webrtc call
+   * primitive, tagged with the task's id, once this resolves.
+   *
+   * @param {Object} options
+   * @param {string} options.taskId - Task ID, currently in 'wrapUp'
+   * @param {string} [options.number] - Number to dial; defaults to the
+   *   task's own `from` (who the customer called from).
+   *
+   * @returns {Promise<Object>} Response with { taskId, workerId, number }
+   *
+   * @example
+   * const result = await sdk.taskRouter.task.reconnectCall({ taskId: 'task123' });
+   * console.log(result.number); // the number being called back
+   */
+  async reconnectCall(options = {}) {
+    const { taskId, number } = options;
+
+    this.sdk.validateParams(
+      { taskId, number },
+      {
+        taskId: { type: 'string', required: true },
+        number: { type: 'string', required: false },
+      },
+    );
+
+    const params = {
+      body: {
+        taskId,
+      },
+    };
+    if (number !== undefined) {
+      params.body.number = number;
+    }
+
+    const result = await internalRequest(
+      this.sdk,
+      '/taskRouter/tasks/reconnectCall',
+      'PUT',
+      params,
+    );
+    return result;
+  }
+
+  /**
+   * Cancel an in-progress reconnect call (reconnect call item
+   * 6) before any call has landed -- puts the task back in wrapUp at
+   * once instead of waiting on the server-side guard. Call this from
+   * the same catch block that reports a failed dial. A no-op (not an
+   * error) if the task already moved on.
+   *
+   * @param {Object} options
+   * @param {string} options.taskId
+   *
+   * @example
+   * await sdk.taskRouter.task.cancelReconnectCall({ taskId: 'task123' });
+   */
+  async cancelReconnectCall(options = {}) {
+    const { taskId } = options;
+
+    this.sdk.validateParams(
+      { taskId },
+      { taskId: { type: 'string', required: true } },
+    );
+
+    const result = await internalRequest(
+      this.sdk,
+      '/taskRouter/tasks/reconnectCall/cancel',
+      'PUT',
+      { body: { taskId } },
     );
     return result;
   }
