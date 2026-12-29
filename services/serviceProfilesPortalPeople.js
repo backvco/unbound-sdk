@@ -34,7 +34,7 @@ export class ServiceProfilesPortalPeopleService {
   /**
    * The contacts on the on-call teams of this client, and their portal access
    * to it. Two separate things about the same person: neither follows from
-   * the other. Staff are never in it.
+   * the other. Staff on a team come along by name only.
    * @param {string} serviceProfileId
    * @param {Object} [options]
    * @param {string[]} [options.peopleIds] contacts who are about to be put on
@@ -43,7 +43,7 @@ export class ServiceProfilesPortalPeopleService {
    * @returns {Promise<{clientName: string,
    *   portals: Array<{id, name, hostedDomain}>,
    *   can: {invite: boolean, remove: boolean},
-   *   people: Array<{id, name, access: {role, status, groupName?, isOnCall?}|null,
+   *   people: Array<{type: 'contact'|'user', id, name, access: {role, status, groupName?, isOnCall?}|null,
    *   teams: Array<{scheduleId, name}>, canInvite: boolean,
    *   email?: string|null}>}>} email: where the invite would go, only with
    *   canInvite. null: the contact has none. access.isOnCall: for a group the

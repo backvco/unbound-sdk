@@ -461,7 +461,7 @@ export class ServiceProfilesOnCallService {
 
   /**
    * Which number or email a person on call is reached on. Staff are shown
-   * without their number: { callTo, rings, hasMobile }.
+   * without their number: { callTo, rings, hasMobile, hasExtension }.
    * @param {string} profileId - one where the person is on call
    * @param {OnCallPerson} person
    * @returns {Promise<{person: OnCallPerson, canEdit: boolean,
@@ -476,16 +476,22 @@ export class ServiceProfilesOnCallService {
   }
 
   /**
-   * Only for contacts. Needs someone who may change on-call for every client
-   * that uses them, else 403 `view_only`.
+   * Needs someone who may change on-call for every client that uses the
+   * person, else 403 `view_only`.
+   * A contact: { choices }. Staff: { callTo }, where their calls ring when
+   * they are on call. It is the field they set themselves on My on-call, the
+   * last change wins, and nothing else of a staff member can be changed here.
    * @param {string} profileId
    * @param {OnCallPerson} person
-   * @param {{choices: Object<string, {id: string}|{address: string}|null>}}
-   *   change - by way. id: one of theirs. address: a new one, used at once and
-   *   unverified. null: nothing chosen, the main one is used
+   * @param {{choices?: Object<string, {id: string}|{address: string}|null>,
+   *   callTo?: 'unbound'|'mobile'}} change - choices, by way. id: one of
+   *   theirs. address: a new one, used at once and unverified. null: nothing
+   *   chosen, the main one is used. callTo: 400 when they have no mobile
+   *   number saved ('mobile') or no extension ('unbound')
    */
-  async savePersonReach(profileId, person, { choices } = {}) {
-    return this._personReach(profileId, person, "PUT", { body: { choices } });
+  async savePersonReach(profileId, person, { choices, callTo } = {}) {
+    const body = person?.type === "user" ? { callTo } : { choices };
+    return this._personReach(profileId, person, "PUT", { body });
   }
 
   /**

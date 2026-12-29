@@ -4,7 +4,7 @@ import { at, send } from './portalClientArea.js';
 // greeting. A client's manager works on the same draft as the customer's
 // staff, and publishes it or asks them to. Part of sdk.portalClients, with the
 // visitor's token. `can.change` is 'atOnce' for who may change it, else null
-// with the reason in `can.why`: 'role', 'suspended', 'setting', and for a
+// with the reason in `can.why`: 'role', 'suspended', and for a
 // script 'shared' (other clients or queues use it too), 'builder' (made in the
 // workflow builder) or 'none' (there is no script).
 export class PortalClientScriptService {

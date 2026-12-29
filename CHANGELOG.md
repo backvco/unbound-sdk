@@ -1,3 +1,7 @@
+## 4.13.247
+
+- `serviceProfiles.onCall.savePersonReach`: for staff `{ callTo: 'unbound' | 'mobile' }`, where their calls ring when they are on call.
+
 ## 4.13.246
 
 - feat: permission groups for the people of clients in the customer portal: `sdk.portals.permissionGroups` (`list`, `create`, `update`, `delete`, `history`).
