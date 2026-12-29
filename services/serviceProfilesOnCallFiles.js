@@ -23,7 +23,8 @@ export class ServiceProfilesOnCallFilesService {
     this.sdk = sdk;
   }
 
-  _request(profileId, scheduleId, path, body) {
+  // A file goes over HTTP: it can be too long for one socket message.
+  _request(profileId, scheduleId, path, body, forceFetch) {
     this.sdk.validateParams(
       { profileId, scheduleId },
       {
@@ -36,6 +37,7 @@ export class ServiceProfilesOnCallFilesService {
       `/serviceProfiles/${profileId}/onCall/${scheduleId}${path}`,
       "POST",
       { body },
+      forceFetch,
     );
   }
 
@@ -73,7 +75,7 @@ export class ServiceProfilesOnCallFilesService {
    *   unchanged, warnings: string[], lastEndAt
    */
   async checkImport(profileId, scheduleId, file) {
-    return this._request(profileId, scheduleId, "/import/check", file);
+    return this._request(profileId, scheduleId, "/import/check", file, true);
   }
 
   /**
@@ -86,6 +88,6 @@ export class ServiceProfilesOnCallFilesService {
    * @returns {Promise<Object>} { version, imported, unchanged, skipped, told }
    */
   async importShifts(profileId, scheduleId, file) {
-    return this._request(profileId, scheduleId, "/import", file);
+    return this._request(profileId, scheduleId, "/import", file, true);
   }
 }
