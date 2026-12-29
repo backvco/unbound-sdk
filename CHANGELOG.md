@@ -1,3 +1,8 @@
+## 4.13.242
+
+- feat: on-call schedule files: `sdk.serviceProfiles.onCall.files.makePdf`, `checkImport` and `importShifts`.
+- feat: on-call hours report: `sdk.reporting.onCallHours` and `sdk.reporting.onCallHoursTurns`.
+
 ## 4.13.236
 
 - feat: the note for the agents who answer, which ends by itself: `sdk.serviceProfiles.note` and `sdk.portalClients.note` (`get`, `save`).
