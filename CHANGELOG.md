@@ -1,3 +1,7 @@
+## 4.13.245
+
+- feat: the contacts on the on-call teams of a CC Profile with their portal access: `sdk.serviceProfiles.portal.listOnCallAccess`.
+
 ## 4.13.244
 
 - feat: the numbers and addresses the on-call alerts of a CC Profile can come from: `sdk.serviceProfiles.alertPlan.numbers` and `addresses`.

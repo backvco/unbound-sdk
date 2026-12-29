@@ -65,3 +65,20 @@ test('portalClients and portalAuth forward headers without changing the caller\'
   assert.deepEqual(headers, { 'x-forwarded-host': 'c.example.com' });
   await assert.rejects(sdk.portalAuth.refresh({}), /deviceToken/);
 });
+
+test('who is on call and their access: the ones to add go in the address', async () => {
+  const { sdk, calls } = sdkWithCalls();
+  const { portal } = sdk.serviceProfiles;
+  await portal.listOnCallAccess('363a');
+  await portal.listOnCallAccess('363a', { peopleIds: [] });
+  await portal.listOnCallAccess('363a', { peopleIds: ['a', 'b'] });
+  assert.deepEqual(
+    calls.map((c) => [c.method, c.endpoint, c.query]),
+    [
+      ['GET', '/serviceProfiles/363a/portal-people/on-call', undefined],
+      ['GET', '/serviceProfiles/363a/portal-people/on-call', undefined],
+      ['GET', '/serviceProfiles/363a/portal-people/on-call', { peopleIds: 'a,b' }],
+    ],
+  );
+  await assert.rejects(portal.listOnCallAccess());
+});

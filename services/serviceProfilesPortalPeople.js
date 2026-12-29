@@ -30,6 +30,39 @@ export class ServiceProfilesPortalPeopleService {
   }
 
   /**
+   * The contacts on the on-call teams of this client, and their portal access
+   * to it. Two separate things about the same person: neither follows from
+   * the other. Staff are never in it.
+   * @param {string} serviceProfileId
+   * @param {Object} [options]
+   * @param {string[]} [options.peopleIds] contacts who are about to be put on
+   *   a team, at most 100. Only for who may invite; one the caller cannot see
+   *   is left out
+   * @returns {Promise<{clientName: string,
+   *   portals: Array<{id, name, hostedDomain}>,
+   *   can: {invite: boolean, remove: boolean},
+   *   people: Array<{id, name, access: {role, status}|null,
+   *   teams: Array<{scheduleId, name}>, canInvite: boolean,
+   *   email?: string|null}>}>} email: where the invite would go, only with
+   *   canInvite. null: the contact has none
+   */
+  async listOnCallAccess(serviceProfileId, { peopleIds } = {}) {
+    this.sdk.validateParams(
+      { serviceProfileId, peopleIds },
+      {
+        serviceProfileId: { type: 'string', required: true },
+        peopleIds: { type: 'array', required: false },
+      },
+    );
+    return internalRequest(
+      this.sdk,
+      `/serviceProfiles/${serviceProfileId}/portal-people/on-call`,
+      'GET',
+      peopleIds?.length ? { query: { peopleIds: peopleIds.join(',') } } : {},
+    );
+  }
+
+  /**
    * Invite a client's person by role. Adds a membership; if they already
    * have a working portal login they get a "you were added" email with a
    * sign-in link, everybody else a link to set a password.
