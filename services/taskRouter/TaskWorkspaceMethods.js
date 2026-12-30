@@ -102,28 +102,34 @@ export const taskWorkspaceMethods = {
   },
 
   /**
-   * Seize ownership of a currently-assigned task away from its owner.
-   * Queue-manager only; reuses the normal transfer-offer chain with the
-   * caller as target, so the caller gets the usual offer card and accepts
-   * manually (ownership moves on accept, not on this call).
+   * Take over a task from its owner. Queue managers only. The caller always
+   * gets a new linked task; the old one goes to its owner's wrap up.
    *
    * @param {Object} options - Parameters
    * @param {string} options.taskId - The task ID to take (required)
-   * @returns {Promise<{offerId:string}>}
+   * @param {boolean} [options.keepAgent] - true keeps the owner on the call;
+   *   their wrap up starts when they leave. Default: they are released now.
+   * @returns {Promise<{rung:false, taskId:string, newTaskId:string, kept:boolean}
+   *   | {rung:true, newTaskId:string}>}
+   *   rung:false: the caller was already on the line and has the new task.
+   *   rung:true: the caller gets a normal offer to accept first.
    */
   async take(options = {}) {
-    const { taskId } = options;
+    const { taskId, keepAgent } = options;
 
     this.sdk.validateParams(
-      { taskId },
-      { taskId: { type: 'string', required: true } },
+      { taskId, keepAgent },
+      {
+        taskId: { type: 'string', required: true },
+        keepAgent: { type: 'boolean', required: false },
+      },
     );
 
     return await internalRequest(
       this.sdk,
       `/taskRouter/tasks/${taskId}/take`,
       'POST',
-      {},
+      { keepAgent: Boolean(keepAgent) },
     );
   },
 
@@ -155,6 +161,37 @@ export const taskWorkspaceMethods = {
     return await internalRequest(
       this.sdk,
       `/taskRouter/tasks/${taskId}/access`,
+      'GET',
+      {},
+    );
+  },
+
+  /**
+   * The whole transfer chain a task belongs to, oldest first, for the
+   * task header/details "Transferred to/from" links and the Review
+   * screen. Each hop's canOpen is computed server-side off the same
+   * access check as `access()` above -- never derive it locally.
+   *
+   * @param {Object} options - Parameters
+   * @param {string} options.taskId - The task ID (required)
+   * @returns {Promise<{chain: Array<{
+   *   taskId: string,
+   *   label: string|null,
+   *   canOpen: boolean,
+   *   isCurrent: boolean,
+   * }>}>}
+   */
+  async transferChain(options = {}) {
+    const { taskId } = options;
+
+    this.sdk.validateParams(
+      { taskId },
+      { taskId: { type: 'string', required: true } },
+    );
+
+    return await internalRequest(
+      this.sdk,
+      `/taskRouter/tasks/${taskId}/transfer-chain`,
       'GET',
       {},
     );

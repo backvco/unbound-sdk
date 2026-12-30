@@ -1,3 +1,8 @@
+## 4.13.252
+
+- `taskRouter.task.take` takes `keepAgent`: keep the current agent on the call when a manager takes over.
+- `taskRouter.task.transferChain({ taskId })`: the tasks a task was transferred from and to.
+
 ## 4.13.251
 
 - `ai.playbooks.updatePlaybook` takes `minGoalConfidence`: the confidence an agent's goal needs to count, 10 to 95 percent.
