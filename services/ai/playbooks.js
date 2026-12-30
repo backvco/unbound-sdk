@@ -119,6 +119,8 @@ export class PlaybooksService {
    * @param {string} [options.name] - New name
    * @param {boolean} [options.isPublished] - Published status
    * @param {string} [options.recordTypeId] - Record type ID
+   * @param {number} [options.passScore] - Score needed to pass, 0 to 100
+   * @param {number} [options.minGoalConfidence] - Confidence an agent goal needs to count, 10 to 95 percent
    * @returns {Promise<Object>} Updated playbook object
    *
    * @example
@@ -134,6 +136,7 @@ export class PlaybooksService {
     isPublished,
     recordTypeId,
     passScore,
+    minGoalConfidence,
   }) {
     this.sdk.validateParams(
       { playbookId },
@@ -143,11 +146,18 @@ export class PlaybooksService {
         isPublished: { type: "boolean", required: false },
         recordTypeId: { type: "string", required: false },
         passScore: { type: "number", required: false },
+        minGoalConfidence: { type: "number", required: false },
       },
     );
 
     const params = {
-      body: { name, isPublished, recordTypeId, passScore },
+      body: {
+        name,
+        isPublished,
+        recordTypeId,
+        passScore,
+        minGoalConfidence,
+      },
     };
 
     const result = await internalRequest(

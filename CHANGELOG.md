@@ -1,3 +1,7 @@
+## 4.13.251
+
+- `ai.playbooks.updatePlaybook` takes `minGoalConfidence`: the confidence an agent's goal needs to count, 10 to 95 percent.
+
 ## 4.13.250
 
 - `taskRouter.task.getPublicReplyDefaults(taskId)`: who a reply goes to and which addresses it can come from.
