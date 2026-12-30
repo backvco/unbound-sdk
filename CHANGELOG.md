@@ -1,3 +1,7 @@
+## 4.13.253
+
+- `ai.playbooks.createPlaybookGoal` and `updatePlaybookGoal` take `transferRule`: whether a goal counts once per call, for every agent, or before a transfer.
+
 ## 4.13.252
 
 - `taskRouter.task.take` takes `keepAgent`: keep the current agent on the call when a manager takes over.

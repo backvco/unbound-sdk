@@ -213,6 +213,7 @@ export class PlaybooksService {
    * @param {number} [options.weight=0] - Goal weight (0-100)
    * @param {boolean} [options.requiredForPass=false] - Whether required for pass
    * @param {string} [options.visibility] - 'live' or 'reviewOnly'
+   * @param {string} [options.transferRule] - When a call is transferred: 'oncePerCall', 'everyAgent' or 'beforeTransfer'
    * @param {string} [options.recordTypeId] - Record type ID
    * @param {string} [options.criteriaMode] - How multiple criteria combine: 'all' or 'any'
    * @returns {Promise<Object>} Created goal with id
@@ -239,6 +240,7 @@ export class PlaybooksService {
     requiredForPass,
     role,
     signal,
+    transferRule,
     window,
     windowTurns,
     visibility,
@@ -258,6 +260,7 @@ export class PlaybooksService {
         requiredForPass,
         role,
         signal,
+        transferRule,
         recordTypeId,
         criteriaMode,
       },
@@ -273,6 +276,7 @@ export class PlaybooksService {
         requiredForPass: { type: "boolean", required: false },
         role: { type: "string", required: false },
         signal: { type: "string", required: false },
+        transferRule: { type: "string", required: false },
         window: { type: "string", required: false },
         windowTurns: { type: "number", required: false },
         visibility: { type: "string", required: false },
@@ -293,6 +297,7 @@ export class PlaybooksService {
         requiredForPass,
         role,
         signal,
+        transferRule,
         window,
         windowTurns,
         visibility,
@@ -381,6 +386,7 @@ export class PlaybooksService {
    * @param {number} [options.weight] - Goal weight (0-100)
    * @param {boolean} [options.requiredForPass] - Whether required for pass
    * @param {string} [options.visibility] - 'live' or 'reviewOnly'
+   * @param {string} [options.transferRule] - When a call is transferred: 'oncePerCall', 'everyAgent' or 'beforeTransfer'
    * @param {string} [options.recordTypeId] - Record type ID
    * @param {string} [options.criteriaMode] - How multiple criteria combine: 'all' or 'any'
    * @returns {Promise<Object>} Updated goal object
@@ -404,6 +410,7 @@ export class PlaybooksService {
     requiredForPass,
     role,
     signal,
+    transferRule,
     window,
     windowTurns,
     visibility,
@@ -422,6 +429,7 @@ export class PlaybooksService {
         requiredForPass,
         role,
         signal,
+        transferRule,
         recordTypeId,
         criteriaMode,
       },
@@ -436,6 +444,7 @@ export class PlaybooksService {
         requiredForPass: { type: "boolean", required: false },
         role: { type: "string", required: false },
         signal: { type: "string", required: false },
+        transferRule: { type: "string", required: false },
         window: { type: "string", required: false },
         windowTurns: { type: "number", required: false },
         visibility: { type: "string", required: false },
@@ -455,6 +464,7 @@ export class PlaybooksService {
         requiredForPass,
         role,
         signal,
+        transferRule,
         window,
         windowTurns,
         visibility,
