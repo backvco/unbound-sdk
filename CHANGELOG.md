@@ -1,3 +1,7 @@
+## 4.13.248
+
+- feat: call the person on call from a task: `sdk.dispatch.callStart`, `callStartForTask` and `callResult`.
+
 ## 4.13.247
 
 - `serviceProfiles.onCall.savePersonReach`: for staff `{ callTo: 'unbound' | 'mobile' }`, where their calls ring when they are on call.

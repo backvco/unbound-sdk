@@ -309,4 +309,91 @@ export class DispatchService {
       body: {},
     });
   }
+
+  /**
+   * "Call Mike": place the task's own private-talk call to the person on
+   * call, on an already-open message: `can.callStart`. The same reuse as
+   * every other outside call on the task (addParticipantExternal) -- a
+   * staff on-call person is rung on their Unbound extension, never a
+   * mobile number, which is never sent here or anywhere else.
+   * @param {string} id
+   * @param {Object} options
+   * @param {'user'|'contact'} options.personType
+   * @param {string} options.personId - the person currently on call
+   *   (`waitingFor`)
+   * @returns {Promise<Object>} the message. `call` (see `callResult`'s
+   *   return) only exists once a call has ever been placed; before that,
+   *   `callStartBlockedReason` is `'callerGone'` when the task's own
+   *   caller has already hung up or the task is in wrap up -- the button
+   *   should be hidden instead of letting the dial fail, not retried.
+   *   403 `not_task_owner` when the caller is not this task's CURRENT
+   *   owner (starting a call is narrower than everyone who can act on
+   *   the message); 400 `dispatch_call_not_candidate` when the person is
+   *   no longer on call right now (reload and try again); 409
+   *   `dispatch_call_already_active` when a call to them is already
+   *   running; 409 `dispatch_call_caller_gone` when the task's own
+   *   caller has already hung up or the task is in wrap up; 409
+   *   `participant_already_on_task` when that person already has a live
+   *   row on this task (an ordinary invite, or a second attempt that
+   *   raced this one)
+   */
+  async callStart(id, { personType, personId } = {}) {
+    return internalRequest(this.sdk, `${this._id(id)}/call/start`, 'POST', {
+      body: { personType, personId },
+    });
+  }
+
+  /**
+   * "Call Mike" from the script's on-call step, or the chip on a role
+   * nothing has messaged yet: creates the message first (exactly as `send`
+   * does, with this call as its first step), then calls as `callStart`
+   * does.
+   * @param {Object} options
+   * @param {string} options.taskId
+   * @param {string} [options.scheduleId] - the on-call role. Not needed for
+   *   a message that goes to the office
+   * @param {'emergency'|'urgent'|'routine'} [options.urgency]
+   * @param {Object} [options.script] - `{ sessionId, stepId }`, as for
+   *   `send`, when a script's own on-call step asked for the call
+   * @returns {Promise<Object>} the message, with `call`/
+   *   `callStartBlockedReason` (see `callStart`) and `changed`. Same
+   *   refusals as `send`, plus `callStart`'s own (403 `not_task_owner`,
+   *   400 `dispatch_call_not_candidate`, 409 `dispatch_call_already_active`,
+   *   409 `dispatch_call_caller_gone`, 409 `participant_already_on_task`)
+   */
+  async callStartForTask({ taskId, scheduleId, urgency, script } = {}) {
+    this.sdk.validateParams(
+      { taskId },
+      { taskId: { type: 'string', required: true } },
+    );
+    return internalRequest(this.sdk, '/dispatch/call/start-for-task', 'POST', {
+      body: { taskId, scheduleId, urgency, script },
+    });
+  }
+
+  /**
+   * "Did Mike take it?": record the result of the on-call call:
+   * `can.callResult`. Accepted goes through the same acceptance every
+   * other way (phone, link) uses -- reminders stop the same way.
+   * @param {string} id
+   * @param {Object} options
+   * @param {'accepted'|'cantTake'|'noAnswer'|'voicemail'} options.result
+   * @param {number} [options.round] - the round the agent's own screen
+   *   last saw (`call.round`); a stale round (superseded by a newer call,
+   *   or the message already closed) is refused rather than answering the
+   *   wrong one
+   * @returns {Promise<Object>} the message, with `call`: `{ round, active,
+   *   person, personName, startedAt, awaitingResult, lastResult,
+   *   lastDurationSeconds, backup: null|{person,at} }` -- `backup` is set
+   *   when the result passes the on-call person over to the next one,
+   *   with the real name/time from the dispatch's own next step, not a
+   *   guess -- and `changed`. 409 `dispatch_call_not_active` when there is
+   *   no call waiting for a result right now (already answered, or none
+   *   placed)
+   */
+  async callResult(id, { result, round } = {}) {
+    return internalRequest(this.sdk, `${this._id(id)}/call/result`, 'POST', {
+      body: { result, round },
+    });
+  }
 }
