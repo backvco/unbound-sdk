@@ -1518,6 +1518,25 @@ export class TaskService {
   }
 
   /**
+   * The queues the signed-in person may transfer this task to. The server
+   * checks a transfer against the same list.
+   *
+   * @param {string} taskId
+   * @returns {Promise<{queues: Array<{id: string, name: string, transferPriorityAdjust: number}>}>}
+   */
+  async getTransferTargetQueues(taskId) {
+    this.sdk.validateParams(
+      { taskId },
+      { taskId: { type: 'string', required: true } },
+    );
+    return await internalRequest(
+      this.sdk,
+      `/taskRouter/tasks/${taskId}/transferTargets`,
+      'GET',
+    );
+  }
+
+  /**
    * Get the voice transcript for a task, keyed by the media-manager
    * bridgeId (not sipCallId) so it works across requeue/transfer.
    *

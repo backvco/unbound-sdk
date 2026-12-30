@@ -1,3 +1,7 @@
+## 4.13.249
+
+- feat: `sdk.taskRouter.task.getTransferTargetQueues(taskId)`: the queues the signed-in person may transfer a task to.
+
 ## 4.13.248
 
 - feat: call the person on call from a task: `sdk.dispatch.callStart`, `callStartForTask` and `callResult`.
