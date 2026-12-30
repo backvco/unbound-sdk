@@ -1320,6 +1320,15 @@ export class TaskService {
    * @param {string|string[]} [options.extraTo]
    * @param {string|string[]} [options.extraCc]
    * @param {string|string[]} [options.extraBcc]
+   * @param {Object} [options.recipients] - Exact {to,cc,bcc} (each a
+   *   string or string[]). When present it IS the recipient list -- the
+   *   server adds nothing from the usual participant/contact resolution.
+   *   `to` must be non-empty. Not combined with extraTo/extraCc/extraBcc.
+   * @param {string} [options.from] - Chosen From address. Must be one of
+   *   the addresses `getPublicReplyDefaults` lists for this task; the
+   *   server rejects anything else with a 400. Omit to use the default.
+   * @param {string} [options.fromMailboxId] - Optional cross-check: must
+   *   match the mailbox `from` resolves to, if given.
    * @param {string|string[]} [options.attachments]
    * @param {boolean} [options.addExtrasToTicket]
    * @param {string} [options.retryVisitorMessageId]
@@ -1333,6 +1342,9 @@ export class TaskService {
       extraTo,
       extraCc,
       extraBcc,
+      recipients,
+      from,
+      fromMailboxId,
       attachments,
       addExtrasToTicket,
       retryVisitorMessageId,
@@ -1350,6 +1362,9 @@ export class TaskService {
     if (extraTo !== undefined) body.extraTo = extraTo;
     if (extraCc !== undefined) body.extraCc = extraCc;
     if (extraBcc !== undefined) body.extraBcc = extraBcc;
+    if (recipients !== undefined) body.recipients = recipients;
+    if (from !== undefined) body.from = from;
+    if (fromMailboxId !== undefined) body.fromMailboxId = fromMailboxId;
     if (attachments !== undefined) body.attachments = attachments;
     if (addExtrasToTicket !== undefined) {
       body.addExtrasToTicket = addExtrasToTicket;
@@ -1363,6 +1378,33 @@ export class TaskService {
       `/taskRouter/tasks/${taskId}/public-reply`,
       'POST',
       { body },
+    );
+  }
+
+  /**
+   * Read-only preview of what a public reply would send right now: the
+   * resolved From address, its available From options, and the To/Cc a
+   * send would use by default. Calls the SAME resolver the real send
+   * uses, so this can never drift from it.
+   *
+   * GET /taskRouter/tasks/:id/public-reply-defaults
+   *
+   * @param {string} taskId
+   * @returns {Promise<{from:string|null, fromMailboxId:string|null,
+   *   fromReason:string|null, fromOptions:Array<{address:string,
+   *   label:string, name:string|null, mailboxId:string, isDefault:boolean,
+   *   isSystem:boolean}>, to:string[], cc:string[]}>}
+   */
+  async getPublicReplyDefaults(taskId) {
+    this.sdk.validateParams(
+      { taskId },
+      { taskId: { type: 'string', required: true } },
+    );
+
+    return await internalRequest(
+      this.sdk,
+      `/taskRouter/tasks/${taskId}/public-reply-defaults`,
+      'GET',
     );
   }
 

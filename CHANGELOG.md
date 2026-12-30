@@ -1,3 +1,8 @@
+## 4.13.250
+
+- `taskRouter.task.getPublicReplyDefaults(taskId)`: who a reply goes to and which addresses it can come from.
+- `taskRouter.task.publicReply` takes `recipients` (the exact list), `from` and `fromMailboxId`.
+
 ## 4.13.249
 
 - feat: `sdk.taskRouter.task.getTransferTargetQueues(taskId)`: the queues the signed-in person may transfer a task to.
