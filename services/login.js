@@ -85,24 +85,35 @@ export class LoginService {
     return validation;
   }
 
-  async changePassword(newPassword) {
+  /**
+   * @param {Object} change
+   * @param {string} change.newPassword
+   * @param {string} [change.username] - this or email
+   * @param {string} [change.email] - this or username
+   * @param {string} [change.currentPassword] - this or token
+   * @param {string} [change.token] - from a password reset or setup email
+   */
+  async changePassword({
+    username,
+    email,
+    currentPassword,
+    token,
+    newPassword,
+  } = {}) {
     this.sdk.validateParams(
-      { newPassword },
+      { username, email, currentPassword, token, newPassword },
       {
+        username: { type: 'string', required: false },
+        email: { type: 'string', required: false },
+        currentPassword: { type: 'string', required: false },
+        token: { type: 'string', required: false },
         newPassword: { type: 'string', required: true },
       },
     );
 
-    const options = {
-      body: { password: newPassword },
-    };
-
-    const result = await internalRequest(this.sdk, 
-      '/login/changePassword',
-      'PUT',
-      options,
-    );
-    return result;
+    return await internalRequest(this.sdk, '/login/changePassword', 'PUT', {
+      body: { username, email, currentPassword, token, newPassword },
+    });
   }
 
   async getPasswordRequirements() {

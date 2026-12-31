@@ -1,3 +1,10 @@
+## 4.13.256
+
+- `forms`: account and form settings, form health, submissions, preview link, new public key, and public submit and upload.
+- `emergency.retrySite`, `retryFloor` and `retryPersonalPlace`: send a refused or stuck address to the carrier again.
+- `login.changePassword` takes `{ username | email, currentPassword | token, newPassword }`. It sent fields the API does not accept, so it always failed.
+- Requests can pass `credentials: 'omit'`, for public endpoints called from another website.
+
 ## 4.13.255
 
 - `taskRouter.participants.update` and `taskRouter.task.take` take `deviceChoice`: ring only the app (`browser`) or every connected phone (`all`).

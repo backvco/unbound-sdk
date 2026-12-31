@@ -22,6 +22,18 @@ export class EmergencyService {
     return await internalRequest(this.sdk, `/emergency/personal/${id}`, 'DELETE', {});
   }
 
+  // Registers a refused or stuck address with the carrier again. The three
+  // retry methods answer { id, status, canRetry, tried }.
+  async retryPersonalPlace(id) {
+    this.sdk.validateParams({ id }, { id: { type: 'string', required: true } });
+    return await internalRequest(
+      this.sdk,
+      `/emergency/personal/${id}/retry`,
+      'POST',
+      {},
+    );
+  }
+
   async saveMyLocation(body) {
     this.sdk.validateParams(
       { body },
@@ -91,6 +103,32 @@ export class EmergencyService {
   async deleteSite(id) {
     this.sdk.validateParams({ id }, { id: { type: 'string', required: true } });
     return await internalRequest(this.sdk, `/emergency/sites/${id}`, 'DELETE', {});
+  }
+
+  async retrySite(id) {
+    this.sdk.validateParams({ id }, { id: { type: 'string', required: true } });
+    return await internalRequest(
+      this.sdk,
+      `/emergency/sites/${id}/retry`,
+      'POST',
+      {},
+    );
+  }
+
+  async retryFloor(id, floorId) {
+    this.sdk.validateParams(
+      { id, floorId },
+      {
+        id: { type: 'string', required: true },
+        floorId: { type: 'string', required: true },
+      },
+    );
+    return await internalRequest(
+      this.sdk,
+      `/emergency/sites/${id}/floors/${floorId}/retry`,
+      'POST',
+      {},
+    );
   }
 
   async addFloor(id, body) {

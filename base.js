@@ -440,7 +440,7 @@ export class BaseSDK {
     startTime = Date.now(),
     forceFetch = false,
   ) {
-    const { body, query, headers = {} } = params;
+    const { body, query, headers = {}, credentials } = params;
 
     const options = {
       method,
@@ -455,9 +455,11 @@ export class BaseSDK {
       },
     };
 
-    // Set credentials for browser environment
+    // Public endpoints called from a customer's own site pass 'omit': the API
+    // allows cookies only from our own domains, and the browser would refuse
+    // the whole answer otherwise.
     if (this.environment === 'browser') {
-      options.credentials = 'include';
+      options.credentials = credentials === 'omit' ? 'omit' : 'include';
     }
 
     let url;
