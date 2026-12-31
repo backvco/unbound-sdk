@@ -1,3 +1,7 @@
+## 4.13.254
+
+- `taskRouter.task.take`: `keepAgent` is now really sent. It was dropped before, so the agent was always released.
+
 ## 4.13.253
 
 - `ai.playbooks.createPlaybookGoal` and `updatePlaybookGoal` take `transferRule`: whether a goal counts once per call, for every agent, or before a transfer.

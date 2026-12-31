@@ -129,7 +129,7 @@ export const taskWorkspaceMethods = {
       this.sdk,
       `/taskRouter/tasks/${taskId}/take`,
       'POST',
-      { keepAgent: Boolean(keepAgent) },
+      { body: { keepAgent: Boolean(keepAgent) } },
     );
   },
 
