@@ -1,3 +1,9 @@
+## 4.13.255
+
+- `taskRouter.participants.update` and `taskRouter.task.take` take `deviceChoice`: ring only the app (`browser`) or every connected phone (`all`).
+- `taskRouter.task.hold` takes `mode`: who hears music when several people are on the call.
+- `sipEndpoints.getRegistrations()`: the caller's own connected phones.
+
 ## 4.13.254
 
 - `taskRouter.task.take`: `keepAgent` is now really sent. It was dropped before, so the agent was always released.

@@ -109,19 +109,22 @@ export const taskWorkspaceMethods = {
    * @param {string} options.taskId - The task ID to take (required)
    * @param {boolean} [options.keepAgent] - true keeps the owner on the call;
    *   their wrap up starts when they leave. Default: they are released now.
+   * @param {'browser'|'all'} [options.deviceChoice] - which of the caller's
+   *   phones ring when they are not on the call yet. Default: all.
    * @returns {Promise<{rung:false, taskId:string, newTaskId:string, kept:boolean}
    *   | {rung:true, newTaskId:string}>}
    *   rung:false: the caller was already on the line and has the new task.
    *   rung:true: the caller gets a normal offer to accept first.
    */
   async take(options = {}) {
-    const { taskId, keepAgent } = options;
+    const { taskId, keepAgent, deviceChoice } = options;
 
     this.sdk.validateParams(
-      { taskId, keepAgent },
+      { taskId, keepAgent, deviceChoice },
       {
         taskId: { type: 'string', required: true },
         keepAgent: { type: 'boolean', required: false },
+        deviceChoice: { type: 'string', required: false },
       },
     );
 
@@ -129,7 +132,12 @@ export const taskWorkspaceMethods = {
       this.sdk,
       `/taskRouter/tasks/${taskId}/take`,
       'POST',
-      { body: { keepAgent: Boolean(keepAgent) } },
+      {
+        body: {
+          keepAgent: Boolean(keepAgent),
+          ...(deviceChoice && { deviceChoice }),
+        },
+      },
     );
   },
 

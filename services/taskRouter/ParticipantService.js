@@ -173,6 +173,8 @@ export class ParticipantService {
    * @param {boolean} [options.held] - Put the participant's leg on/off hold
    * @param {boolean} [options.muted] - Reserved (media update)
    * @param {string} [options.bridgeRole] - Reserved (media update)
+   * @param {boolean} [options.joinAudio] - Call the caller's own phone onto the task's call, or stop that ring
+   * @param {'browser'|'all'} [options.deviceChoice] - With joinAudio: which of the caller's phones ring. Default: all
    * @returns {Promise<Object>}
    *
    * @example
@@ -185,9 +187,18 @@ export class ParticipantService {
     muted,
     bridgeRole,
     joinAudio,
+    deviceChoice,
   } = {}) {
     this.sdk.validateParams(
-      { taskId, participantId, held, muted, bridgeRole, joinAudio },
+      {
+        taskId,
+        participantId,
+        held,
+        muted,
+        bridgeRole,
+        joinAudio,
+        deviceChoice,
+      },
       {
         taskId: { type: 'string', required: true },
         participantId: { type: 'string', required: true },
@@ -195,6 +206,7 @@ export class ParticipantService {
         muted: { type: 'boolean', required: false },
         bridgeRole: { type: 'string', required: false },
         joinAudio: { type: 'boolean', required: false },
+        deviceChoice: { type: 'string', required: false },
       },
     );
 
@@ -203,6 +215,7 @@ export class ParticipantService {
     if (muted !== undefined) params.body.muted = muted;
     if (bridgeRole !== undefined) params.body.bridgeRole = bridgeRole;
     if (joinAudio !== undefined) params.body.joinAudio = joinAudio;
+    if (deviceChoice !== undefined) params.body.deviceChoice = deviceChoice;
 
     return await internalRequest(
       this.sdk,

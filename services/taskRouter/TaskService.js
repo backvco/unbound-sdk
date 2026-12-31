@@ -667,17 +667,23 @@ export class TaskService {
    * console.log(result.status); // "connected"
    *
    * @example
+   * // Several people on the call: customers hear music, coworkers can talk.
+   * // Also 'everyoneMusic' and 'stayConnected'. Default: the queue's setting.
+   * await sdk.taskRouter.task.hold({ taskId: 'task123', held: true, mode: 'customersMusic' });
+   *
+   * @example
    * // Legacy toggle (no `held`)
    * const result = await sdk.taskRouter.task.hold({ taskId: 'task123' });
    */
   async hold(options = {}) {
-    const { taskId, held } = options;
+    const { taskId, held, mode } = options;
 
     this.sdk.validateParams(
-      { taskId, held },
+      { taskId, held, mode },
       {
         taskId: { type: 'string', required: true },
         held: { type: 'boolean', required: false },
+        mode: { type: 'string', required: false },
       },
     );
 
@@ -685,6 +691,7 @@ export class TaskService {
       body: {
         taskId,
         ...(typeof held === 'boolean' && { held }),
+        ...(mode && { mode }),
       },
     };
 

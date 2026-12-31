@@ -60,6 +60,15 @@ export class SipEndpointsService {
   }
 
   /**
+   * The caller's own phones that are connected right now: the ones a call to
+   * them would ring.
+   * @returns {Promise<{userId:string, count:number, registrations:Array<{id:string, isWebRtc:boolean, userAgent:string}>}>}
+   */
+  async getRegistrations() {
+    return await internalRequest(this.sdk, '/sipEndpoints/registrations', 'GET');
+  }
+
+  /**
    * Update a SIP endpoint
    * @param {string} endpointId - The endpoint ID
    * @param {Object} options - The fields to update
